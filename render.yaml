@@ -1,0 +1,33 @@
+# Render Blueprint for the SPINORA API. See README "Deploy the backend on Render".
+# Use a paid, always-on instance: Color Game rounds run on an in-process timer and WebSocket
+# connections drop when a free instance sleeps. Keep numInstances at 1 (see README).
+services:
+  - type: web
+    name: spinora-api
+    runtime: node
+    rootDir: backend
+    plan: starter
+    numInstances: 1
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: FRONTEND_URL
+        sync: false
+      - key: COOKIE_DOMAIN
+        sync: false
+      - key: FILE_STORAGE_PROVIDER
+        value: s3
+      - key: FILE_STORAGE_CONFIG
+        sync: false
