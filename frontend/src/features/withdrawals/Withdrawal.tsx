@@ -1,7 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { Busy, ErrorNote, Notice, PageTitle, TextInput } from '../../components/ui';
+import { Busy, ErrorNote, PageTitle, TextInput } from '../../components/ui';
 import { Money } from '../../components/Money';
 import { api, toApiError } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
@@ -35,7 +35,6 @@ export default function Withdrawal() {
   return (
     <div className="space-y-6">
       <PageTitle title="Request a withdrawal"><Link to="/wallet" className="btn-ghost">Back to wallet</Link></PageTitle>
-      <Notice tone="warn">Prototype request only: submitting reserves the requested amount while an administrator reviews it. Approval does not transfer funds; payout must be handled separately by the operator. Account details are visible to administrators for review.</Notice>
       {message && <div role="status" className="card border-ok/50 p-4"><div className="flex items-start gap-3"><CheckCircle2 className="mt-0.5 shrink-0 text-ok" /><p className="text-sm">{message}</p></div></div>}
       <div className="card p-4 sm:p-6">
         <p className="text-sm text-muted">Available balance</p>
