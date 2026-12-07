@@ -10,35 +10,47 @@ export function useSound(defaultOn = false) {
   });
   const enabled = useRef(on); enabled.current = on;
   const ctx = useRef<AudioContext | null>(null);
+  const limiter = useRef<DynamicsCompressorNode | null>(null);
   const toggle = () => setOn((v) => { const n = !v; try { localStorage.setItem('spinora.sound', n ? '1' : '0'); } catch { /* storage unavailable */ } return n; });
+  const audioContext = useCallback(() => {
+    const AC = window.AudioContext || (window as any).webkitAudioContext;
+    ctx.current ??= new AC();
+    if (!limiter.current) {
+      const compressor = ctx.current.createDynamicsCompressor();
+      compressor.threshold.value = -5;
+      compressor.knee.value = 0;
+      compressor.ratio.value = 20;
+      compressor.attack.value = 0.003;
+      compressor.release.value = 0.12;
+      compressor.connect(ctx.current.destination);
+      limiter.current = compressor;
+    }
+    return ctx.current;
+  }, []);
   const activate = useCallback(() => {
     if (!enabled.current) return;
     try {
-      const AC = window.AudioContext || (window as any).webkitAudioContext;
-      ctx.current ??= new AC();
-      if (ctx.current.state === 'suspended') void ctx.current.resume().catch(() => {});
+      const audio = audioContext();
+      if (audio.state === 'suspended') void audio.resume().catch(() => {});
     } catch { /* audio unavailable */ }
-  }, []);
-  const beep = useCallback((freq = 440, ms = 90, type: OscillatorType = 'sine', vol = 0.05) => {
+  }, [audioContext]);
+  const beep = useCallback((freq = 440, ms = 90, type: OscillatorType = 'sine', vol = 0.28) => {
     if (!enabled.current) return;
     try {
-      const AC = window.AudioContext || (window as any).webkitAudioContext; ctx.current ??= new AC();
-      const c = ctx.current!, o = c.createOscillator(), g = c.createGain();
-      o.type = type; o.frequency.value = freq; g.gain.value = vol; g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + ms / 1000);
-      o.connect(g).connect(c.destination); o.start(); o.stop(c.currentTime + ms / 1000);
+      const c = audioContext(), o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.value = freq; g.gain.value = Math.min(vol, 0.8); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + ms / 1000);
+      o.connect(g).connect(limiter.current!); o.start(); o.stop(c.currentTime + ms / 1000);
     } catch { /* audio unavailable */ }
-  }, []);
-  const win = useCallback((vol = 0.07) => { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 170, 'triangle', vol), i * 115)); }, [beep]);
-  const lose = useCallback((vol = 0.065) => { [392, 330, 262, 196].forEach((f, i) => setTimeout(() => beep(f, 190, 'triangle', vol), i * 145)); }, [beep]);
+  }, [audioContext]);
+  const win = useCallback((vol = 0.32) => { [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 190, 'triangle', vol), i * 115)); }, [beep]);
+  const lose = useCallback((vol = 0.3) => { [392, 330, 262, 196].forEach((f, i) => setTimeout(() => beep(f, 210, 'triangle', vol), i * 145)); }, [beep]);
   const wheelSpin = useCallback((durationMs = 4600) => {
     if (!enabled.current) return () => {};
     let oscillator: OscillatorNode;
     let gain: GainNode;
     let audio: AudioContext;
     try {
-      const AC = window.AudioContext || (window as any).webkitAudioContext;
-      ctx.current ??= new AC();
-      audio = ctx.current;
+      audio = audioContext();
       oscillator = audio.createOscillator();
       gain = audio.createGain();
       const filter = audio.createBiquadFilter();
@@ -48,10 +60,10 @@ export function useSound(defaultOn = false) {
       oscillator.frequency.setValueCurveAtTime(pitchCurve, audio.currentTime, seconds);
       filter.type = 'lowpass'; filter.frequency.value = 1200;
       gain.gain.setValueAtTime(0.0001, audio.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.035, audio.currentTime + 0.14);
-      gain.gain.exponentialRampToValueAtTime(0.014, audio.currentTime + seconds * 0.8);
+      gain.gain.exponentialRampToValueAtTime(0.42, audio.currentTime + 0.14);
+      gain.gain.exponentialRampToValueAtTime(0.2, audio.currentTime + seconds * 0.8);
       gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + seconds);
-      oscillator.connect(filter).connect(gain).connect(audio.destination);
+      oscillator.connect(filter).connect(gain).connect(limiter.current!);
       oscillator.start();
       oscillator.stop(audio.currentTime + seconds + 0.03);
     } catch { return () => {}; }
@@ -64,7 +76,7 @@ export function useSound(defaultOn = false) {
       gain.gain.setTargetAtTime(0.0001, now, 0.035);
       oscillator.stop(now + 0.15);
     };
-  }, []);
+  }, [audioContext]);
   return { on, toggle, activate, beep, win, lose, wheelSpin };
 }
 export const prefersReducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

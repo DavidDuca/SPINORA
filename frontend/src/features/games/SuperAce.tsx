@@ -207,7 +207,7 @@ export default function SuperAce({ game }: { game: GameInfo }) {
       setWheelSpinning(false);
       setResultOpen(true);
       addWinnings(round.payout);
-      winSound.current(0.1);
+      winSound.current(0.32);
       return;
     }
     if (prefersReducedMotion()) {
@@ -215,7 +215,7 @@ export default function SuperAce({ game }: { game: GameInfo }) {
       setWheelSpinning(false);
       setResultOpen(true);
       addWinnings(round.payout);
-      winSound.current(0.1);
+      winSound.current(0.32);
       return;
     }
     setWheelSpinning(true);
@@ -224,7 +224,7 @@ export default function SuperAce({ game }: { game: GameInfo }) {
     wheelTimer.current = window.setTimeout(() => {
       setWheelSpinning(false);
       addWinnings(round.payout);
-      winSound.current(0.1);
+      winSound.current(0.32);
     }, 4600);
     return () => {
       if (wheelFrame.current !== undefined) window.cancelAnimationFrame(wheelFrame.current);
@@ -242,7 +242,7 @@ export default function SuperAce({ game }: { game: GameInfo }) {
     let tick = 0;
     let timerId: number;
     const playTick = () => {
-      sound.beep(360 + Math.min(tick * 38, 600), 34, 'triangle', 0.045);
+      sound.beep(360 + Math.min(tick * 38, 600), 34, 'triangle', 0.26);
       tick += 1;
       timerId = window.setTimeout(playTick, Math.min(82 + tick * 8, 220));
     };
@@ -252,20 +252,20 @@ export default function SuperAce({ game }: { game: GameInfo }) {
 
   const reveal = (session: AceRound, newBalance: number) => {
     setRound(session); setShown(0); setBusy(true);
-    holdUpdates(3600); sound.beep(260, 60, 'square', 0.075);
+    holdUpdates(3600); sound.beep(260, 60, 'square', 0.28);
     const done = () => {
       setBalance(newBalance); setBusy(false); hist.reload();
       if (session.outcome.result !== 'win') {
         setResultOpen(true);
         if (session.outcome.result === 'lose') sound.lose();
-        else sound.beep(440, 240, 'triangle', 0.075);
+        else sound.beep(440, 240, 'triangle', 0.28);
       }
       void refreshState();
     };
     if (prefersReducedMotion()) { setShown(6); done(); return; }
     let n = 0;
     timer.current = window.setInterval(() => {
-      n++; setShown(n); sound.beep(400 + n * 40, 50, 'triangle', 0.065);
+      n++; setShown(n); sound.beep(400 + n * 40, 50, 'triangle', 0.24);
       if (n >= 6) {
         if (timer.current !== undefined) window.clearInterval(timer.current);
         finishTimer.current = window.setTimeout(done, 650);
