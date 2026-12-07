@@ -25,12 +25,13 @@ export default function PublicLayout() {
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-30 border-b border-line bg-ink/85 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
+        <div className="public-header mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-2 sm:gap-3 sm:px-4">
           <Logo />
           <nav className="hidden items-center gap-1 sm:flex" aria-label="Main"><NavLink to="/" end className={link}>Home</NavLink><NavLink to="/responsible-gaming" className={link}>Responsible gaming</NavLink></nav>
           <div className="flex items-center gap-2">
             {user ? <Link to={user.role === 'admin' ? '/admin' : '/dashboard'} className="btn-primary !min-h-[40px]">Open {user.role === 'admin' ? 'admin' : 'dashboard'}</Link> : (<>
-              <Link to="/login" className="btn-ghost !min-h-[40px]">Log in</Link><Link to="/register" className="btn-primary !min-h-[40px]">Create account</Link></>)}
+              <Link to="/login" className="btn-ghost !min-h-[40px] !px-2 sm:!px-3">Log in</Link>
+              <Link to="/register" className="btn-primary !min-h-[40px] !px-2 sm:!px-3"><span className="hidden sm:inline">Create account</span><span className="sm:hidden">Join</span></Link></>)}
           </div>
         </div>
       </header>

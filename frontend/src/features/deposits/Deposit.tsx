@@ -66,16 +66,15 @@ export default function Deposit() {
             <div className="flex justify-center">{cfg.hasQr ? <QrImage /> : <div className="grid aspect-square w-full max-w-[260px] place-items-center rounded-xl border border-dashed border-line p-4 text-center text-sm text-muted"><div><ImageOff className="mx-auto mb-2" />No QRPH code has been set up by the operator yet.</div></div>}</div>
             <p className="text-center text-sm text-muted">Allowed amount: <Money minor={cfg.min} /> to <Money minor={cfg.max} /> credits</p>
           </div>
-          <form onSubmit={submit} className="card space-y-4 p-5" noValidate>
+          <form onSubmit={submit} className="card min-w-0 space-y-4 p-4 sm:p-5" noValidate>
             <h2 className="font-bold">Payment details</h2>{err && <ErrorNote>{err}</ErrorNote>}
             <TextInput label="Amount (credits)" inputMode="decimal" value={f.amount} onChange={set('amount')} error={errs.amount} placeholder="0.00" required />
             <TextInput label="Reference number" value={f.referenceNumber} onChange={set('referenceNumber')} error={errs.referenceNumber} hint="Each reference number can only be submitted once" required />
             <TextInput label="Mobile number used for payment" type="tel" inputMode="tel" value={f.mobileNumber} onChange={set('mobileNumber')} error={errs.mobileNumber} placeholder="09XX XXX XXXX" required />
-            <div className="grid grid-cols-2 gap-3"><TextInput label="Payment date" type="date" max={today()} value={f.paymentDate} onChange={set('paymentDate')} error={errs.paymentDate} required />
+            <div className="grid gap-3 min-[380px]:grid-cols-2"><TextInput label="Payment date" type="date" max={today()} value={f.paymentDate} onChange={set('paymentDate')} error={errs.paymentDate} required />
               <TextInput label="Payment time" type="time" value={f.paymentTime} onChange={set('paymentTime')} error={errs.paymentTime} required /></div>
             <Field label="Receipt screenshot (optional)" error={errs.receipt} hint={`JPEG, PNG or WebP, up to ${MAX_MB} MB`}>{(id, d) => <input id={id} aria-describedby={d} type="file" accept="image/jpeg,image/png,image/webp" onChange={pick} className="input file:mr-3 file:rounded-lg file:border-0 file:bg-violet-deep file:px-3 file:py-1.5 file:text-white" />}</Field>
             <Busy type="submit" loading={busy} className="btn-primary w-full">Submit deposit request</Busy>
-            <p className="text-center text-xs text-muted">Submitting does not mean the deposit is verified or credited.</p>
           </form>
         </div>)}
       <section aria-labelledby="dh"><h2 id="dh" className="mb-3 text-xl font-bold">Deposit history</h2><DepositHistory reloadKey={key} /></section>

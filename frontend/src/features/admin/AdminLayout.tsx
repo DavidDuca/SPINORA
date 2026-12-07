@@ -24,7 +24,7 @@ export default function AdminLayout() {
           <button onClick={async () => { await logout(); nav('/login'); }} className="btn-ghost w-full !min-h-[44px]"><LogOut size={16} />Log out</button></div>
       </aside>
       <div className="min-w-0">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-ink/90 px-4 backdrop-blur lg:hidden">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-ink/90 px-2 backdrop-blur sm:px-4 lg:hidden">
           <button onClick={() => setOpen(true)} aria-label="Open menu" className="btn-ghost !min-h-[44px] !px-3"><Menu size={20} /></button><Logo to="/admin" size={26} />
           <button onClick={async () => { await logout(); nav('/login'); }} aria-label="Log out" className="btn-ghost !min-h-[44px] !px-3"><LogOut size={18} /></button>
         </header>

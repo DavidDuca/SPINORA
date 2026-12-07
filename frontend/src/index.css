@@ -3,8 +3,13 @@
 @tailwind utilities;
 
 @layer base {
-  html { color-scheme: dark; }
+  html { color-scheme: dark; min-width: 0; }
   body { @apply bg-ink text-fg font-sans antialiased; background-image: radial-gradient(60rem 30rem at 85% -10%, rgba(139,92,246,.18), transparent 60%), radial-gradient(40rem 24rem at -10% 110%, rgba(255,92,122,.10), transparent 60%); background-attachment: fixed; }
+  html, body, #root { width: 100%; min-width: 0; }
+  body, #root { overflow-x: hidden; }
+  *, *::before, *::after { box-sizing: border-box; }
+  img, svg, video, canvas { max-width: 100%; }
+  input, select, textarea { min-width: 0; }
   :focus-visible { @apply outline-none ring-2 ring-aqua ring-offset-2 ring-offset-ink; }
   h1, h2, h3 { @apply font-display tracking-tight; }
   ::selection { background: #8b5cf6; color: white; }
@@ -22,3 +27,18 @@
   .td { @apply px-4 py-3 text-sm; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; } }
+
+@media (max-width: 379px) {
+  .spinora-logo-word { display: none; }
+  .player-header { padding-inline: 0.5rem !important; }
+  .player-header a[aria-label="Wallet balance"] { max-width: 5.75rem; padding-inline: 0.375rem !important; }
+  .player-header a[aria-label="Wallet balance"] span { max-width: 4.25rem; overflow: hidden; text-overflow: ellipsis; }
+  .player-header a[aria-label^="Notifications"], .player-header button[aria-label^="Log out"] {
+    padding-inline: 0.5rem !important;
+  }
+  main { overflow-wrap: anywhere; }
+  nav[aria-label="Main"] li { min-width: 0; }
+  nav[aria-label="Main"] li a { padding-inline: 0.125rem; font-size: 10px; }
+  .card { min-width: 0; }
+  .modal-content { padding: 1rem 0.75rem !important; }
+}

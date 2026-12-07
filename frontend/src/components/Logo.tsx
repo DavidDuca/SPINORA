@@ -15,7 +15,7 @@ export function Logo({ to = '/', size = 34 }: { to?: string; size?: number }) {
   return (
     <Link to={to} className="inline-flex items-center gap-2.5" aria-label="SPINORA home">
       <LogoMark size={size} />
-      <span className="font-display text-xl font-extrabold tracking-[-0.04em]">SPINORA</span>
+      <span className="spinora-logo-word font-display text-xl font-extrabold tracking-[-0.04em]">SPINORA</span>
     </Link>
   );
 }

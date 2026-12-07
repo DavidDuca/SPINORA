@@ -49,7 +49,7 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
   useEffect(() => { const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose(); document.addEventListener('keydown', k); document.body.style.overflow = 'hidden'; return () => { document.removeEventListener('keydown', k); document.body.style.overflow = ''; }; }, [onClose]);
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" aria-label={title} className="animate-pop max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-xl2 border border-line bg-panel p-5 sm:rounded-xl2">
+      <div role="dialog" aria-modal="true" aria-label={title} className="modal-content animate-pop max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-xl2 border border-line bg-panel p-4 sm:rounded-xl2 sm:p-5">
         <div className="mb-4 flex items-center justify-between gap-3"><h2 className="text-lg font-bold">{title}</h2>
           <button onClick={onClose} aria-label="Close" className="btn-ghost !min-h-[40px] !px-3"><X size={18} /></button></div>
         {children}
@@ -60,10 +60,10 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
 export function Pagination({ page, total, limit, onPage }: { page: number; total: number; limit: number; onPage: (p: number) => void }) {
   const pages = Math.max(1, Math.ceil(total / limit)); if (pages <= 1) return null;
   return (
-    <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-3 text-sm text-muted">
-      <span>Page {page} of {pages} · {total} total</span>
-      <div className="flex gap-2"><button className="btn-ghost !min-h-[40px]" disabled={page <= 1} onClick={() => onPage(page - 1)}>Previous</button>
-        <button className="btn-ghost !min-h-[40px]" disabled={page >= pages} onClick={() => onPage(page + 1)}>Next</button></div>
+    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-3 text-sm text-muted sm:px-4">
+      <span className="basis-full sm:basis-auto">Page {page} of {pages} · {total} total</span>
+      <div className="flex w-full gap-2 sm:w-auto"><button className="btn-ghost !min-h-[40px] flex-1 !px-2 sm:flex-none sm:!px-4" disabled={page <= 1} onClick={() => onPage(page - 1)}>Previous</button>
+        <button className="btn-ghost !min-h-[40px] flex-1 !px-2 sm:flex-none sm:!px-4" disabled={page >= pages} onClick={() => onPage(page + 1)}>Next</button></div>
     </div>
   );
 }
