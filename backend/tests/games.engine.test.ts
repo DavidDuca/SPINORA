@@ -55,8 +55,9 @@ describe('Super Ace hand evaluation', () => {
     expect(earnsFreeDeal(h('AS', 'AH', '4D'), 'win')).toBe(true);
     expect(earnsFreeDeal(h('AS', 'KH', '2D'), 'win')).toBe(false);
     expect(earnsFreeDeal(h('5S', '6H', '7D'), 'lose')).toBe(false);
-    expect(SUPER_ACE_WHEEL).toEqual([1, 2, 1, 3, 1, 5, 2, 10]);
-    expect(SUPER_ACE_WHEEL.filter((multiplier) => multiplier > 1)).toHaveLength(5);
+    expect(SUPER_ACE_WHEEL).toEqual([1, 2, 1, 2, 1, 2, 1, 2]);
+    expect(SUPER_ACE_WHEEL.filter((multiplier) => multiplier === 1)).toHaveLength(4);
+    expect(SUPER_ACE_WHEEL.filter((multiplier) => multiplier === 2)).toHaveLength(4);
     expect(SUPER_ACE_WHEEL.every((multiplier, index) => multiplier !== 1 || SUPER_ACE_WHEEL[(index + 1) % SUPER_ACE_WHEEL.length] !== 1)).toBe(true);
     SUPER_ACE_WHEEL.forEach((multiplier, slot) => expect(roulettePayout(100, slot)).toEqual({ payout: 100 * multiplier, multiplier }));
     expect(() => roulettePayout(Number.MAX_SAFE_INTEGER, 7)).toThrow(RangeError);

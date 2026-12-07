@@ -359,7 +359,7 @@ export default function SuperAce({ game }: { game: GameInfo }) {
           <Collapsible title="Rules and payouts" defaultOpen>
             <p className="text-muted">{game.config.rules}</p>
             <ul className="mt-3 space-y-1">
-              <li>Every win spins the wheel. Three slots return <strong>1×</strong> your bet, two return <strong>2×</strong>, and the others return <strong>3×, 5×</strong> or <strong>10×</strong>, including your stake.</li>
+              <li>Every win spins the wheel. Four slots return <strong>1×</strong> your bet and four return <strong>2×</strong>, including your stake.</li>
               <li>Push returns <strong>{game.config.pushReturn}×</strong> your bet.</li></ul>
             <p className="mt-3">Winning a paid hand with a straight or better, or at least two aces, earns one free deal. Free deals can win on the same wheel but cannot earn more free deals.</p>
             <p className="mt-3 text-xs text-muted">Cards and the wheel result are selected by the server. The wheel spins automatically after every win.</p>

@@ -2,7 +2,7 @@ import { Card, freshShuffledDeck } from './cards';
 import { SuperAceConfig } from './config';
 
 export const HAND_NAMES = ['', 'High Card', 'Pair', 'Flush', 'Straight', 'Three of a Kind', 'Straight Flush'] as const;
-export const SUPER_ACE_WHEEL = [1, 2, 1, 3, 1, 5, 2, 10] as const;
+export const SUPER_ACE_WHEEL = [1, 2, 1, 2, 1, 2, 1, 2] as const;
 export interface Eval { rank: number; name: string; tiebreak: number[] }
 
 export function evaluate(hand: Card[]): Eval {
