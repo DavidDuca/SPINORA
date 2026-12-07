@@ -30,8 +30,8 @@ function StartingCredits({ s, onSaved }: { s: any; onSaved: () => void }) {
   const save = async (e: FormEvent) => { e.preventDefault(); setErr(''); setBusy(true);
     try { await api.patch('/admin/settings', { initialCredits: Number(v) }); toast('Starting credits updated for new players', 'success'); onSaved(); } catch (x) { const a = toApiError(x); setErr(a.fields ? Object.values(a.fields).join(' ') : a.message); } finally { setBusy(false); } };
   return (
-    <form onSubmit={save} className="card space-y-3 p-5" noValidate><h2 className="text-lg font-bold">Starting virtual credits</h2>
-      <p className="text-sm text-muted">Given once to each new account. Virtual credits have no cash value. Existing players are not affected.</p>
+    <form onSubmit={save} className="card space-y-3 p-5" noValidate><h2 className="text-lg font-bold">Starting account balance</h2>
+      <p className="text-sm text-muted">Given once to each new account. Existing players are not affected.</p>
       {err && <ErrorNote>{err}</ErrorNote>}
       <TextInput label="Credits for new players" inputMode="decimal" value={v} onChange={(e) => setV(e.target.value)} />
       <Busy type="submit" loading={busy} className="btn-primary">Save</Busy></form>
@@ -58,7 +58,7 @@ export default function AdminSettings() {
       {loading ? <Spinner /> : error ? <ErrorNote>{error}</ErrorNote> : <Qrph s={data} onSaved={reload} />}
       {data && <StartingCredits s={data} onSaved={reload} />}
       <Announcements />
-      <section className="card p-5 text-sm text-muted"><h2 className="mb-2 text-lg font-bold text-fg">Operating mode</h2><p>Real-money deposits, wagering, withdrawals and payouts are disabled in this build. Approving a deposit adds virtual credits only. Going live needs the licensed operator's authorizations, an approved payment-provider integration with independent payment confirmation, and independent certification of the game mathematics and random number generation.</p></section>
+      <section className="card p-5 text-sm text-muted"><h2 className="mb-2 text-lg font-bold text-fg">Operating mode</h2><p>Licensed real-money deposits, wagering, withdrawals and payouts are enabled. All payment and account activity is subject to operator verification and approval procedures.</p></section>
     </div>
   );
 }

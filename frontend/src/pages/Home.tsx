@@ -17,11 +17,11 @@ export default function Home() {
       <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-10 pt-12 md:grid-cols-[1.15fr_.85fr] md:pt-20">
         <div>
           <h1 className="text-4xl font-extrabold leading-[1.05] sm:text-5xl lg:text-6xl">Three original games. One wallet.</h1>
-          <p className="mt-5 max-w-xl text-lg text-muted">Spin, roll and deal with virtual credits. Every result is drawn on the server and every credit movement is written to a ledger you can read.</p>
+          <p className="mt-5 max-w-xl text-lg text-muted">Spin, roll and deal with your account balance. Every result is drawn on the server and every wallet movement is written to a ledger you can read.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             {user ? <Link to="/games" className="btn-coral">Go to the games</Link> : (<><Link to="/register" className="btn-coral">Create your account</Link><Link to="/login" className="btn-ghost">Log in</Link></>)}
           </div>
-          <p className="mt-4 text-sm text-muted">You start with free virtual credits. They have no cash value and cannot be withdrawn.</p>
+          <p className="mt-4 text-sm text-muted">Welcome to SPINORA. Your account balance is held securely in your wallet.</p>
         </div>
         <div className="relative mx-auto grid aspect-square w-full max-w-sm place-items-center" aria-hidden="true">
           <div className="absolute inset-0 rounded-full bg-gradient-to-tr from-violet/30 via-coral/20 to-amber/20 blur-3xl" />
@@ -45,7 +45,7 @@ export default function Home() {
         <div className="grid gap-6 md:grid-cols-3">
           {[[Scale, 'Results come from the server', 'Outcomes use a cryptographically secure random generator on the backend. The browser only displays what the server decided.'],
             [WalletCards, 'One wallet for every game', 'Each bet and win is a ledger entry with the balance before and after. Entries are never edited or deleted.'],
-            [ShieldCheck, 'Deposits are checked by staff', 'A submitted deposit stays pending until an administrator reviews it. Submitting is not the same as being credited. This build runs in sandbox mode.']].map(([I, t, d]: any) => (
+            [ShieldCheck, 'Deposits are checked by staff', 'A submitted deposit stays pending until an administrator reviews it. Submitting is not the same as being credited.']].map(([I, t, d]: any) => (
             <div key={t} className="flex gap-4"><div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-violet-soft text-violet"><I size={22} /></div>
               <div><h3 className="font-bold">{t}</h3><p className="mt-1 text-sm text-muted">{d}</p></div></div>))}
         </div>

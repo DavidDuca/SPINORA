@@ -20,7 +20,7 @@ export default function Dashboard() {
       <div className="grid gap-4 md:grid-cols-3">
         <div className="card relative overflow-hidden p-6 md:col-span-1">
           <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-violet/30 blur-2xl" />
-          <p className="text-sm text-muted">Virtual credit balance</p>
+          <p className="text-sm text-muted">Account balance</p>
           <p className="mt-1 font-display text-3xl font-bold"><Money minor={balance ?? d.balance} /></p>
           <div className="mt-4 flex gap-2"><Link to="/games" className="btn-primary !min-h-[40px]">Play</Link><Link to="/deposit" className="btn-ghost !min-h-[40px]">Deposit</Link></div>
         </div>

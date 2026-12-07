@@ -16,7 +16,6 @@ export default function PlayerLayout() {
   const out = async () => { setBusy(true); await logout(); nav('/'); };
   return (
     <div className="flex min-h-screen flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
-      <div className="bg-violet-soft px-4 py-1.5 text-center text-xs text-fg/90">Virtual credits only. No cash value, no real-money play, no withdrawals.</div>
       <header className="sticky top-0 z-30 border-b border-line bg-ink/85 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
           <Logo to="/dashboard" size={30} />

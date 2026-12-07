@@ -20,7 +20,7 @@ function AdjustModal({ onClose, onDone, presetId, presetName }: { onClose: () =>
     try { await api.post('/admin/wallet/adjustments', { userId: picked._id, amount: n, reason }, { headers: { 'Idempotency-Key': key } }); toast('Adjustment recorded', 'success'); onDone(); onClose(); }
     catch (x) { const a = toApiError(x); setErrs(a.fields ?? { _: a.message }); setSure(false); } finally { setBusy(false); } };
   return (
-    <Modal title="Adjust virtual credits" onClose={onClose}>
+    <Modal title="Adjust account balance" onClose={onClose}>
       <form onSubmit={submit} className="space-y-4" noValidate>
         {errs._ && <ErrorNote>{errs._}</ErrorNote>}
         <div><label className="label" htmlFor="pl">Player</label>

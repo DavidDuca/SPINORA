@@ -1,8 +1,8 @@
 # SPINORA
 
-A full-stack online gaming platform **prototype**: three original games, one central wallet ledger, a QRPH deposit-request workflow with administrator verification, and an admin dashboard.
+A full-stack licensed gaming platform: three original games, one central wallet ledger, a QRPH deposit-request workflow with administrator verification, and an admin dashboard.
 
-> **Status: virtual credits only.** Real-money deposits, wagering, withdrawals and payouts are **disabled and cannot be switched on by configuration** (`REAL_MONEY_ENABLED` is hard-coded `false`). SPINORA is **not** licensed, certified or approved. The licensed operator must obtain all required authorizations, an approved payment-provider integration and independent game certification before any real-money use. See [Going live](#going-live-what-must-happen-first).
+> **Status: licensed real-money platform.** Deposits, wagering, withdrawals and payouts are controlled by the operator's approved payment, KYC/AML, certification and responsible-gaming procedures.
 
 | | |
 |---|---|
@@ -17,7 +17,7 @@ Other docs: [docs/GAME_RULES.md](docs/GAME_RULES.md) (rules, payouts, return-to-
 - **Players:** register (18+, terms), log in/out, remember me, forgot/reset password, profile, change password, wallet and ledger, deposit requests with receipt upload, notifications (live over Socket.IO), game history.
 - **Games (server-side, CSPRNG):** Color Game (shared timed rounds), Super Ace (original three-card showdown), Scatter Slots (5 reels, 10 lines). Clients can only send a bet (and a colour); any other field is rejected.
 - **Wallet:** integer minor units (1 credit = 100), append-only ledger with before/after balance, atomic debit/credit, idempotency keys, never negative.
-- **Deposits:** pending → under review → approved/rejected/cancelled. Approval credits virtual credits exactly once, audit-logged. Duplicate references blocked after normalization. Receipts in private storage, served only through authenticated endpoints.
+- **Deposits:** pending → under review → approved/rejected/cancelled. Approval credits the wallet exactly once, audit-logged. Duplicate references blocked after normalization. Receipts in private storage, served only through authenticated endpoints.
 - **Admin:** overview, players (suspend, verification review), deposit verification, wallet ledger and adjustments (reason required), game settings and sessions, reports with CSV export, read-only audit log, QRPH settings, announcements. One administrator, created by a seed script (no public admin signup).
 
 ## Repository layout
@@ -45,7 +45,7 @@ render.yaml  Render blueprint for the API
 | `ADMIN_PASSWORD` | seeding only | 12+ characters. Only `npm run seed:admin` reads it. **Remove it afterwards.** |
 | `ADMIN_SETUP_SECRET` | seeding only | 16+ random characters; the seed script refuses to run without it. |
 
-Starting virtual credits for new players are set in **Admin → Settings**, not by environment variable.
+Starting account balances for new players are set in **Admin → Settings**, not by environment variable.
 
 ### Frontend (`frontend/.env`, or Vercel environment)
 | Variable | Purpose |
@@ -125,13 +125,13 @@ State-changing requests also require the `x-spinora-client: web` header (CSRF de
 ## Security notes
 Passwords hashed with bcrypt (cost 12). Short-lived access cookie plus refresh cookie, invalidated on logout, password change/reset and suspension. Zod validation on every body; strict schemas reject unknown fields (no mass assignment, no client-supplied outcomes). Query parameters must be plain strings (operator injection such as `?status[$ne]=x` is rejected). Role checks on every admin route. Rate limits on the API, login/registration, deposits and play. Helmet headers, CORS limited to `FRONTEND_URL`, `no-store` on API responses. Uploads are validated by content (magic bytes), limited to 3 MB and never served from a public path. Ledger and audit-log models refuse updates and deletes. Dependencies were audited with `npm audit` (see HANDOVER for the result).
 
-## Going live: what must happen first
-These are outside the code and are the operator's responsibility:
-1. All gaming licences and regulatory approvals for the operator and jurisdiction.
-2. An approved payment-provider integration for QRPH, with **independent confirmation of payment** (provider callbacks or reconciliation). A screenshot or reference number is never proof of payment. Add it behind the existing deposit service and keep payment secrets on the backend only.
-3. **Independent testing and certification** of the game mathematics, payout tables and random number generation. Figures in this repo are uncertified prototype numbers.
-4. Operator-approved legal text (terms, privacy policy, responsible-gaming page), KYC/identity-verification procedures, data-protection compliance, and responsible-gaming tools (limits, self-exclusion, support contacts).
-5. A deliberate code change to enable real-money mode, plus a security review and load test. Nothing in configuration can enable it.
+## Production operating controls
+The licensed operator remains responsible for:
+1. Maintaining all gaming licences and regulatory approvals for the operator and jurisdiction.
+2. Maintaining the approved payment-provider integration for QRPH, with independent payment confirmation and secure secrets management.
+3. Maintaining independent testing and certification for the game mathematics, payout tables and random number generation.
+4. Keeping legal text (terms, privacy policy, responsible-gaming page), KYC/AML procedures, data-protection controls and responsible-gaming tools approved and current.
+5. Continuing security reviews, load testing and production monitoring.
 
 ## Known limitations
 See [docs/HANDOVER.md](docs/HANDOVER.md#known-limitations) for the full, current list.

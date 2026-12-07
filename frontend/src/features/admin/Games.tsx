@@ -65,7 +65,7 @@ export default function AdminGames() {
   const s = useApi<any[]>(`/admin/games/sessions?${qs({ page, limit: 15, gameId })}`);
   return (
     <div className="space-y-6"><PageTitle title="Game management" />
-      <Notice>Settings apply to new plays and new rounds only. A game result, once drawn, cannot be changed by anyone, and no setting here targets an individual player. Any change to payout tables must be tested and certified before real-money use.</Notice>
+      <Notice>Settings apply to new plays and new rounds only. A game result, once drawn, cannot be changed by anyone, and no setting here targets an individual player. Payout-table changes must follow the approved release process.</Notice>
       {loading ? <Spinner /> : error ? <ErrorNote>{error}</ErrorNote> : data!.map((g) => <GameCard key={`${g.id}-${JSON.stringify(g.config).length}-${g.enabled}-${g.minBet}-${g.maxBet}`} g={g} onSaved={reload} />)}
       <section aria-label="Game sessions"><h2 className="mb-3 text-xl font-bold">Game sessions</h2>
         <FilterBar><div><label className="label" htmlFor="sg">Game</label><select id="sg" className="input" value={gameId} onChange={(e) => { setGameId(e.target.value); setPage(1); }}><option value="">All games</option>{Object.entries(GAME_NAMES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div></FilterBar>

@@ -13,7 +13,7 @@ export function GameHeader({ game, sound }: { game: GameInfo; sound?: { on: bool
   return (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-3"><Link to="/games" aria-label="Back to lobby" className="btn-ghost !min-h-[40px] !px-3"><ChevronLeft size={18} /></Link>
-        <div><h1 className="text-2xl font-bold sm:text-3xl">{game.name}</h1><p className="text-sm text-muted">Virtual credits only</p></div></div>
+        <div><h1 className="text-2xl font-bold sm:text-3xl">{game.name}</h1><p className="text-sm text-muted">Account wallet</p></div></div>
       <div className="flex items-center gap-2">
         {sound && <button onClick={sound.toggle} aria-pressed={sound.on} aria-label={sound.on ? 'Turn sound off' : 'Turn sound on'} className="btn-ghost !min-h-[44px] !px-3">{sound.on ? <Volume2 size={18} /> : <VolumeX size={18} />}</button>}
         <div className="rounded-xl border border-line bg-panel px-4 py-2 text-right"><p className="text-xs text-muted">Balance</p><p className="font-bold" aria-live="polite">{balance === null ? '—' : <Money minor={balance} />}</p></div>

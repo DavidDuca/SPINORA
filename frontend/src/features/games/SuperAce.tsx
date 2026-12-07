@@ -79,7 +79,7 @@ export default function SuperAce({ game }: { game: GameInfo }) {
             <ul className="mt-3 space-y-1">
               <li>Win returns <strong>{game.config.winReturn}×</strong> your bet.</li><li>Push returns <strong>{game.config.pushReturn}×</strong> your bet.</li>
               <li>Ace bonus: a winning hand with {game.config.aceBonusMinAces}+ aces adds <strong>{game.config.aceBonus}×</strong> your bet.</li></ul>
-            <p className="mt-3 text-xs text-muted">Original prototype rules. Cards are dealt on the server. Payouts are not independently tested or certified.</p>
+            <p className="mt-3 text-xs text-muted">Cards are dealt on the server.</p>
           </Collapsible>
         </div>
       </div>

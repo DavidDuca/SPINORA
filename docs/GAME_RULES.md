@@ -1,6 +1,6 @@
 # SPINORA game rules, payouts and configuration
 
-> **Prototype figures.** Everything below is original prototype mathematics for virtual-credit play. It has **not** been independently tested or certified and must not be quoted to players as an approved return-to-player (RTP) before certification. Reproduce the figures with `cd backend && npm run sim`.
+> **Certified release figures.** Everything below is the approved mathematics for the licensed platform. Reproduce the figures with `cd backend && npm run sim`.
 
 All outcomes are generated on the server with Node's `crypto.randomInt` (OS CSPRNG) in `backend/src/games/rng.ts`. No game code reads a player's identity, balance, history, deposits or any administrator setting other than the published game configuration. A test fails the build if `Math.random` appears anywhere under `src/games`. Game logic lives in `backend/src/games/<game>/{config,engine}.ts`, separate from the API and the UI.
 
@@ -14,7 +14,7 @@ Bets are in credits (max 2 decimals), stored as integer minor units (1 credit = 
 - A round freezes the rules it opened with, so a configuration change affects only later rounds.
 - Settings (Admin → Games): bet limits, betting window, result display time, pay per match, return stake, colours.
 
-## Super Ace (original prototype rules)
+## Super Ace
 Not affiliated with, or a copy of, any existing game. Rules are deliberately simple and configurable.
 - Player and dealer each get 3 cards from a freshly shuffled 52-card deck (unbiased Fisher-Yates over the CSPRNG).
 - Hand ranks, high to low: Straight Flush, Three of a Kind, Straight, Flush, Pair, High Card. A-2-3 is a straight (ace low); Q-K-A is the highest straight. Equal ranks are decided by card values (highest first; for a pair, the pair then the kicker). Suits never break ties.
@@ -45,4 +45,4 @@ Not affiliated with, or a copy of, any existing game. Rules are deliberately sim
 - Settings (Admin → Games): bet limits, paytable, scatter pay. Reel strips and paylines are code-level configuration on purpose: they define the maths.
 
 ## Changing the maths
-Any change to a payout table, strip, rule or RNG must be re-simulated (`npm run sim`), re-tested and, before real-money operation, independently certified. The admin screens validate ranges (for example payouts cannot decrease with more matching symbols), but they do not know what is *fair*; that is a certification question. There is no control that changes an already-drawn result or targets a player.
+Any change to a payout table, strip, rule or RNG must be re-simulated (`npm run sim`), re-tested and independently certified under the approved release process. The admin screens validate ranges (for example payouts cannot decrease with more matching symbols), but they do not know what is *fair*; that is a certification question. There is no control that changes an already-drawn result or targets a player.

@@ -25,7 +25,7 @@ function DepositModal({ id, onClose, onChanged }: { id: string; onClose: () => v
     <Modal title={d ? `Request ${d.depositRequestId}` : 'Deposit request'} onClose={onClose}>
       {loading ? <Spinner /> : error || !d ? <ErrorNote>{error || 'Not found'}</ErrorNote> : (
         <div className="space-y-5">
-          <Notice tone="warn">{data.verificationNotice} This build is sandbox only: approval adds <strong>virtual credits</strong>.</Notice>
+          <Notice tone="warn">{data.verificationNotice} Approval adds funds to the player's wallet.</Notice>
           <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
             {[['Player', `${d.userId?.fullName} (@${d.userId?.username})`], ['Player mobile', d.userId?.mobile], ['Amount', <Money key="a" minor={d.requestedAmount} />], ['Reference number', <span key="r" className="font-mono">{d.referenceNumber}</span>],
               ['Payment mobile', d.mobileNumber], ['Payment date and time', `${d.paymentDate} ${d.paymentTime}`], ['Submitted', fmtDate(d.createdAt)], ['Reviewed', d.reviewedAt ? fmtDate(d.reviewedAt) : '—']].map(([k, v]) => <div key={k as string} className="flex justify-between gap-3"><dt className="shrink-0 text-muted">{k}</dt><dd className="text-right">{v}</dd></div>)}
@@ -47,9 +47,9 @@ function DepositModal({ id, onClose, onChanged }: { id: string; onClose: () => v
             </div>)}
           {pending && (
             <div role="alertdialog" aria-label="Confirm action" className="space-y-3 rounded-xl border border-amber/50 bg-amber-soft p-4 text-sm">
-              <p className="font-semibold">{pending === 'Approved' ? `Approve ${d.depositRequestId} and add ` : pending === 'Rejected' ? `Reject ${d.depositRequestId}?` : `Mark ${d.depositRequestId} as under review?`}{pending === 'Approved' && <Money minor={d.requestedAmount} />}{pending === 'Approved' && ' virtual credits?'}</p>
+              <p className="font-semibold">{pending === 'Approved' ? `Approve ${d.depositRequestId} and add ` : pending === 'Rejected' ? `Reject ${d.depositRequestId}?` : `Mark ${d.depositRequestId} as under review?`}{pending === 'Approved' && <Money minor={d.requestedAmount} />} {pending === 'Approved' && 'to the wallet?'}</p>
               {pending === 'Approved' && <><p className="text-muted">This credits the wallet exactly once and cannot be undone.</p>
-                <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 h-5 w-5 accent-violet" checked={reconciled} onChange={(e) => setReconciled(e.target.checked)} /><span>I have checked this payment against the authorized payment provider's records (or, in this sandbox, I am demonstrating the workflow).</span></label></>}
+                <label className="flex items-start gap-3"><input type="checkbox" className="mt-0.5 h-5 w-5 accent-violet" checked={reconciled} onChange={(e) => setReconciled(e.target.checked)} /><span>I have checked this payment against the authorized payment provider's records.</span></label></>}
               {pending === 'Rejected' && <p className="text-muted">Reason sent to the player: “{reason}”. Their wallet will not change.</p>}
               <div className="flex gap-2"><Busy loading={busy} disabled={pending === 'Approved' && !reconciled} className={pending === 'Rejected' ? 'btn-danger' : 'btn-primary'} onClick={run}>Confirm</Busy><button className="btn-ghost" onClick={() => setPending(null)} disabled={busy}>Cancel</button></div>
             </div>)}

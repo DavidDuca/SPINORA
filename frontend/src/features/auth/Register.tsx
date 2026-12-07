@@ -20,7 +20,7 @@ export default function Register() {
     finally { setBusy(false); }
   };
   return (
-    <AuthShell title="Create your account" subtitle="You must be 18 or older. New accounts receive free virtual credits.">
+    <AuthShell title="Create your account" subtitle="You must be 18 or older to register.">
       <form onSubmit={submit} className="space-y-4" noValidate>
         {err && <ErrorNote>{err}</ErrorNote>}
         <TextInput label="Full name" value={f.fullName} onChange={set('fullName')} error={errs.fullName} autoComplete="name" required />

@@ -15,12 +15,12 @@ export default function Overview() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Registered players" value={d.players} hint={`${d.suspended} suspended`} />
         <Link to="/admin/deposits?status=Pending"><Stat label="Deposit requests to review" value={d.pendingDeposits} tone={d.pendingDeposits ? 'text-amber' : ''} hint="Pending + under review" /></Link>
-        <Stat label="Credits in player wallets" value={<Money minor={d.creditsInWallets} />} hint="Virtual credits" />
+        <Stat label="Credits in player wallets" value={<Money minor={d.creditsInWallets} />} hint="Account balances" />
         <Stat label="Net game result" value={<Money minor={net} signed />} hint="Wagered minus paid out" />
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Total wagered" value={<Money minor={d.activity.wagered} />} /><Stat label="Total paid out" value={<Money minor={d.activity.paidOut} />} />
-        <Stat label="Deposit credits (sandbox)" value={<Money minor={d.activity.depositsCredited} />} /><Stat label="Admin adjustments" value={<Money minor={d.activity.adjustments} signed />} />
+        <Stat label="Deposit credits" value={<Money minor={d.activity.depositsCredited} />} /><Stat label="Admin adjustments" value={<Money minor={d.activity.adjustments} signed />} />
       </div>
       <div className="card overflow-hidden"><h2 className="border-b border-line px-5 py-3 font-bold">Games</h2>
         <DataTable rows={d.byGame} rowKey={(g: any) => g._id} cols={[{ key: 'g', header: 'Game', render: (g: any) => GAME_NAMES[g._id] }, { key: 's', header: 'Sessions', render: (g: any) => g.sessions },

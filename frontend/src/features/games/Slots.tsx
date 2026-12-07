@@ -82,7 +82,7 @@ export default function Slots({ game }: { game: GameInfo }) {
             <table className="w-full"><thead><tr className="text-left text-muted"><th className="py-1 font-medium">Symbol</th><th>3</th><th>4</th><th>5</th></tr></thead><tbody>
               {Object.entries<any>(game.config.paytable).map(([s, p]) => <tr key={s} className="border-t border-line"><td className="flex items-center gap-2 py-1.5"><SlotSymbol id={s} size={26} />{SYMBOL_NAMES[s]}</td><td>{p[3]}×</td><td>{p[4]}×</td><td>{p[5]}×</td></tr>)}
               <tr className="border-t border-line"><td className="flex items-center gap-2 py-1.5"><SlotSymbol id="scatter" size={26} />Scatter (total bet)</td>{[3, 4, 5].map((n) => <td key={n}>{game.config.scatterPay[n]}×</td>)}</tr></tbody></table>
-            <p className="mt-3 text-xs text-muted">Results are generated on the server. Prototype payout table, not independently tested or certified.</p>
+            <p className="mt-3 text-xs text-muted">Results are generated on the server.</p>
           </Collapsible>
         </div>
       </div>

@@ -96,7 +96,7 @@ export default function ColorGame({ game }: { game: GameInfo }) {
           <Collapsible title="How it works" defaultOpen>
             <ol className="list-decimal space-y-1 pl-5 text-muted"><li>Choose a colour and a bet while the timer runs.</li><li>When it ends, {game.config.diceCount} dice are rolled on the server.</li>
               <li>Each die that matches your colour pays <strong className="text-fg">{game.config.perMatchMultiplier}×</strong> your bet, and your stake is returned if at least one matches.</li><li>No match means the bet is lost.</li></ol>
-            <p className="mt-3 text-xs text-muted">Rounds are shared by everyone playing. Prototype odds, not independently tested or certified.</p>
+            <p className="mt-3 text-xs text-muted">Rounds are shared by everyone playing.</p>
           </Collapsible>
         </div>
       </div>

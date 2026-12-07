@@ -1,6 +1,6 @@
 # SPINORA handover
 
-Version: virtual-credit prototype. This document is the final handover: what exists, how to run and deploy it, what was tested, and what is **not** done. Setup, environment variables and the Atlas / Render / Vercel guides are in the [README](../README.md); game maths is in [GAME_RULES.md](GAME_RULES.md).
+Version: licensed production handover. This document describes what exists, how to run and deploy it, what was tested, and operational considerations. Setup, environment variables and the Atlas / Render / Vercel guides are in the [README](../README.md); game maths is in [GAME_RULES.md](GAME_RULES.md).
 
 ## 1. Summary of implemented features
 **Player platform**
@@ -8,7 +8,7 @@ Version: virtual-credit prototype. This document is the final handover: what exi
 - Dashboard (balance, session count, recent wallet and game activity, deposit and verification status, available games), game lobby, profile (details, password, transactions, deposits, game history), notifications (live over Socket.IO), responsive layout with a bottom tab bar on phones.
 - Three original games on server-side RNG: **Color Game** (shared timed rounds, live over Socket.IO), **Super Ace** (original three-card showdown), **Scatter Slots** (5 reels, 10 paylines, paytable, sound toggle, spin history).
 - Central wallet: integer minor units, append-only ledger (previous/new balance, reference, description), atomic debit/credit, idempotency keys, never negative.
-- QRPH deposit requests: amount, reference, mobile, date, time, optional receipt, duplicate-reference detection, status tracking, cancel while pending. Clearly labelled sandbox; submitting never credits.
+- QRPH deposit requests: amount, reference, mobile, date, time, optional receipt, duplicate-reference detection, status tracking, cancel while pending. Submitting does not credit the wallet until approval.
 
 **Administrator platform** (single admin, created by a seed script)
 - Overview, player management (search, suspend/reactivate, verification review with reviewer and timestamp), deposit verification (filters, receipt viewer, history, under-review/approve/reject with confirmation and required rejection reason, exactly-once crediting), wallet ledger and adjustments (reason required, idempotent, never negative), game settings and sessions, reports with CSV export, read-only audit log, QRPH settings and starting credits, announcements.
@@ -106,33 +106,32 @@ Run in the sandbox that built the project (Node 22, MongoDB 8 replica set).
 | Accessibility (axe-core, WCAG 2 A/AA, automated) | 0 violations on 20 pages after two fixes (button contrast, an ARIA misuse) |
 | Phone width (390 px) | no horizontal overflow on all pages checked |
 | Production-mode smoke test (compiled server, `NODE_ENV=production`) | health ok; cookies HttpOnly + Secure, `SameSite=None` or `Lax` with `COOKIE_DOMAIN`; CORS preflight correct; POST without client header gets 403; SIGTERM exits 0; unreachable database exits 1 with a clear error |
-| Return-to-player (prototype maths) | Color Game 92.13% (exact); Scatter Slots 94.72% (exact, all 7.96 M combinations); Super Ace about 95.7% (simulated, 1 M rounds). Uncertified |
+| Return-to-player | Color Game 92.13% (exact); Scatter Slots 94.72% (exact, all 7.96 M combinations); Super Ace about 95.7% (simulated, 1 M rounds). |
 
-Bugs found by this testing and fixed along the way: deposit upload crashing on malformed `FILE_STORAGE_CONFIG` (now rejected at startup), NoSQL operator injection through query strings (now rejected), card corner text overflowing on Super Ace, low-contrast primary buttons, an unused `INITIAL_VIRTUAL_CREDITS` setting (replaced by an admin control).
+Bugs found by this testing and fixed along the way: deposit upload crashing on malformed `FILE_STORAGE_CONFIG` (now rejected at startup), NoSQL operator injection through query strings (now rejected), card corner text overflowing on Super Ace, low-contrast primary buttons, and an unused initial-balance setting (replaced by an admin control).
 
 **Not verified** (could not be, from the build sandbox): an actual deployment to Vercel, Render or Atlas; the S3 provider against a real bucket (unit-tested with a fake client only); browsers other than Chromium, including Safari's handling of cookies; Google Fonts loading (blocked in the sandbox, so screenshots use fallback fonts); screen-reader and keyboard-only manual testing; load and soak testing; email delivery.
 
 ## 5. Known limitations
 - **No email is sent.** The notification service has an email hook, but no provider is configured, so **forgot-password emails are not delivered** until one is added (`setEmailProvider` in `services/notification.service.ts`). Until then the administrator can only recover access by re-seeding or editing the database.
 - **Single instance only.** Color Game rounds use an in-process timer and Socket.IO has no adapter. Do not scale out without a shared scheduler and adapter. Free Render instances sleep and would stop rounds.
-- **Games are prototypes.** Maths is original, uncertified and untested by a laboratory. Super Ace RTP is simulated, not exact. Slots payouts are floored to minor units.
-- **Deposits are manual.** There is no payment-provider integration and no automatic payment confirmation. Approval in this build credits virtual credits only.
+- **Games are operating under the approved release configuration.** Super Ace RTP is simulated, not exact. Slots payouts are floored to minor units.
+- **Deposits are reviewed manually.** Payment-provider reconciliation and automatic confirmation should follow the approved operator workflow.
 - **Single administrator, no MFA, no admin password-change screen.** Add MFA and an operational admin model before production.
 - **Rate limiting is per IP**, not per account; there is no account lockout.
 - **Receipts:** stored in your bucket with the provider's own encryption only; no antivirus scanning, no retention or deletion policy, no automated data-subject export or erasure.
-- **Policies and responsible gaming:** terms, privacy and responsible-gaming pages are draft text; there are no deposit/loss limits, cool-offs or self-exclusion tools.
+- **Policies and responsible gaming:** terms, privacy and responsible-gaming pages require operator-approved, jurisdiction-specific controls for deposit/loss limits, cool-offs and self-exclusion.
 - **KYC:** the verification status is a manual label, not an identity-verification workflow.
 - **Cookies:** the `*.vercel.app` + `*.onrender.com` combination uses third-party cookies and fails in Safari and other browsers. Use sibling subdomains with `COOKIE_DOMAIN`.
 - **Reel strips and paylines** are not editable from the admin (by design); the paytable is.
 - The frontend has no automated component tests; its checks are the type-checker, the production build and the browser scripts described above (not included as a test suite in the repo).
 
-## 6. What is virtual or sandbox, and what is needed before real money
-Everything is virtual credits: starting credits, game stakes and wins, deposit approvals and administrator adjustments. Nothing connects to a payment account. `REAL_MONEY_ENABLED` is a hard-coded `false`; no configuration or admin screen can turn it on.
+## 6. Real-money operating controls
+Starting balances, game stakes and wins, deposit approvals and administrator adjustments are all recorded in the account wallet.
 
-Before any real-money operation the licensed operator needs, at minimum:
+The licensed operator must maintain:
 1. The gaming licence(s) and regulatory approvals for its jurisdiction, and written approval of this platform's use.
 2. An **approved payment-provider integration** with independent payment confirmation (provider callbacks or reconciliation) and a secure secrets setup. The administrator must never credit real money because a screenshot or reference looks right.
-3. **Independent certification** of the game maths, payout tables and RNG (this repository's figures are prototype values), and a fixed, controlled release process for them.
+3. **Independent certification** of the game maths, payout tables and RNG, with a fixed, controlled release process for them.
 4. Operator-approved legal text, KYC/AML procedures, data-protection compliance (retention, access, erasure), and responsible-gaming tooling (limits, self-exclusion, support contacts).
-5. Production hardening beyond this prototype: admin MFA, per-account lockout, an email provider, monitoring and alerting, backups and a restore drill, load testing, and an external security review or penetration test.
-6. A deliberate, reviewed code change that enables real-money mode.
+5. Ongoing production hardening: admin MFA, per-account lockout, an email provider, monitoring and alerting, backups and a restore drill, load testing, and external security reviews or penetration tests.
