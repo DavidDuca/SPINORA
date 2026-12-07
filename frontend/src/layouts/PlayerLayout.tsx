@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Bell, Gamepad2, LayoutDashboard, LogOut, Music2, Plus, User as UserIcon, Wallet } from 'lucide-react';
 import { Logo } from '../components/Logo';
 import { Money } from '../components/Money';
@@ -13,8 +13,8 @@ const NAV = [
   { to: '/deposit', label: 'Deposit', icon: Plus }, { to: '/wallet', label: 'Wallet', icon: Wallet }, { to: '/profile', label: 'Profile', icon: UserIcon },
 ];
 export default function PlayerLayout() {
-  const { user, logout } = useAuth(); const { balance, unread } = useWallet(); const nav = useNavigate(); const [busy, setBusy] = useState(false);
-  const music = useBackgroundMusic();
+  const { user, logout } = useAuth(); const { balance, unread } = useWallet(); const nav = useNavigate(); const location = useLocation(); const [busy, setBusy] = useState(false);
+  const music = useBackgroundMusic(!location.pathname.startsWith('/games/'));
   const [musicSettingsOpen, setMusicSettingsOpen] = useState(false);
   const out = async () => { setBusy(true); await logout(); nav('/'); };
   return (

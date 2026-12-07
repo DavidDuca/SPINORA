@@ -31,7 +31,7 @@ function playNote(context: AudioContext, output: GainNode, frequency: number, wh
   oscillator.stop(when + length + 0.01);
 }
 
-export function useBackgroundMusic() {
+export function useBackgroundMusic(active = true) {
   const [enabled, setEnabled] = useState(() => {
     try { return localStorage.getItem('spinora.music') !== '0'; } catch { return true; }
   });
@@ -55,7 +55,7 @@ export function useBackgroundMusic() {
   }, []);
 
   const start = useCallback(async () => {
-    if (!enabled || started.current || !window.AudioContext) return;
+    if (!enabled || !active || started.current || !window.AudioContext) return;
     let current: AudioContext;
     try { current = context.current ?? (context.current = new AudioContext()); } catch { return; }
     try { await current.resume(); } catch { return; }
@@ -89,11 +89,11 @@ export function useBackgroundMusic() {
       timer.current = window.setTimeout(playStep, STEP_MS);
     };
     playStep();
-  }, [enabled]);
+  }, [active, enabled]);
 
   useEffect(() => {
     const unlock = () => { void start(); };
-    if (enabled) {
+    if (enabled && active) {
       void start();
       window.addEventListener('pointerdown', unlock, { passive: true });
       window.addEventListener('keydown', unlock);
@@ -103,7 +103,7 @@ export function useBackgroundMusic() {
       window.removeEventListener('keydown', unlock);
       stop();
     };
-  }, [enabled, start, stop]);
+  }, [active, enabled, start, stop]);
 
   useEffect(() => {
     volumeRef.current = volume;
