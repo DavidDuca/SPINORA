@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'fs'; import path from 'path';
-import { evaluate, compare, settle, earnsFreeDeal, multiplierPayout } from '../src/games/superAce/engine';
+import { evaluate, compare, settle, earnsFreeDeal, roulettePayout, SUPER_ACE_WHEEL } from '../src/games/superAce/engine';
 import { buildDeck, freshShuffledDeck, Card } from '../src/games/superAce/cards';
 import { superAceDefaults } from '../src/games/superAce/config';
 import { slotsDefaults } from '../src/games/slots/config';
@@ -40,27 +40,24 @@ describe('Super Ace hand evaluation', () => {
     expect(compare(evaluate(h('9S', '9H', '4D')), evaluate(h('9D', '9C', '3D')))).toBeGreaterThan(0);
     expect(compare(evaluate(h('AS', 'KH', '2D')), evaluate(h('AD', 'KC', '2H')))).toBe(0);
   });
-  it('pays win/lose/push and ace bonus per config, in integer minor units', () => {
+  it('determines card outcomes and returns the configured push amount', () => {
     const cfg = superAceDefaults.config;
     const win = settle(h('9S', '9H', '4D'), h('2S', '7H', 'KD'), 10000, cfg);
-    expect(win.payout).toBe(19000); expect((win.outcome as any).result).toBe('win');
+    expect(win.payout).toBe(0); expect((win.outcome as any).result).toBe('win');
     const aceWin = settle(h('AS', 'AH', '4D'), h('2S', '7H', 'KD'), 10000, cfg);
-    expect(aceWin.payout).toBe(19000 + 5000); expect((aceWin.outcome as any).aceBonus).toBe(5000);
+    expect(aceWin.payout).toBe(0); expect((aceWin.outcome as any).result).toBe('win');
     expect(settle(h('2S', '7H', 'KD'), h('9S', '9H', '4D'), 10000, cfg).payout).toBe(0);
     expect(settle(h('AS', 'KH', '2D'), h('AD', 'KC', '2H'), 10000, cfg).payout).toBe(10000);
     expect(settle(h('9S', '9H', '4D'), h('2S', '7H', 'KD'), 101, cfg).payout % 1).toBe(0);
   });
-  it('awards free deals only for qualifying paid wins and keeps multipliers on net profit', () => {
+  it('awards free deals on qualifying wins and uses the eight configured wheel slots', () => {
     expect(earnsFreeDeal(h('5S', '6H', '7D'), 'win')).toBe(true);
     expect(earnsFreeDeal(h('AS', 'AH', '4D'), 'win')).toBe(true);
     expect(earnsFreeDeal(h('AS', 'KH', '2D'), 'win')).toBe(false);
     expect(earnsFreeDeal(h('5S', '6H', '7D'), 'lose')).toBe(false);
-
-    expect(multiplierPayout(100, 190, 'keep', true)).toEqual({ payout: 190, multiplier: 1 });
-    expect(multiplierPayout(100, 190, 'double', true)).toEqual({ payout: 280, multiplier: 2 });
-    expect(multiplierPayout(100, 190, 'double', false)).toEqual({ payout: 100, multiplier: 2 });
-    expect(multiplierPayout(100, 190, 'ten', true)).toEqual({ payout: 1000, multiplier: 10 });
-    expect(multiplierPayout(100, 190, 'ten', false)).toEqual({ payout: 100, multiplier: 10 });
+    expect(SUPER_ACE_WHEEL).toEqual([1, 1, 1, 1, 2, 3, 5, 10]);
+    SUPER_ACE_WHEEL.forEach((multiplier, slot) => expect(roulettePayout(100, slot)).toEqual({ payout: 100 * multiplier, multiplier }));
+    expect(() => roulettePayout(Number.MAX_SAFE_INTEGER, 7)).toThrow(RangeError);
   });
 });
 

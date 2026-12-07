@@ -8,7 +8,7 @@ export const colorGameConfigSchema = z.object({
   roundSeconds: ints(5, 300), resultSeconds: ints(3, 60),
 }).partial().strict();
 export const superAceConfigSchema = z.object({
-  winReturnBp: ints(10000, 50000), pushReturnBp: ints(0, 10000), aceBonusBp: ints(0, 50000), aceBonusMinAces: ints(1, 3),
+  pushReturnBp: ints(0, 10000),
 }).partial().strict();
 const pay = z.object({ 3: z.number().min(0).max(5000), 4: z.number().min(0).max(5000), 5: z.number().min(0).max(5000) })
   .refine((p) => p[3] <= p[4] && p[4] <= p[5], 'Payouts must not decrease with more matching symbols');

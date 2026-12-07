@@ -16,7 +16,7 @@ function Num({ id, label, value, onChange, step = 1 }: { id: string; label: stri
 function GameCard({ g, onSaved }: { g: any; onSaved: () => void }) {
   const toast = useToast(); const c = g.config;
   const [enabled, setEnabled] = useState<boolean>(g.enabled); const [min, setMin] = useState(String(g.minBet / 100)); const [max, setMax] = useState(String(g.maxBet / 100));
-  const [f, setF] = useState<Record<string, string>>(() => Object.fromEntries(['roundSeconds', 'resultSeconds', 'perMatchMultiplier', 'winReturnBp', 'pushReturnBp', 'aceBonusBp', 'aceBonusMinAces'].filter((k) => c[k] !== undefined).map((k) => [k, String(c[k])])));
+  const [f, setF] = useState<Record<string, string>>(() => Object.fromEntries(['roundSeconds', 'resultSeconds', 'perMatchMultiplier', 'pushReturnBp'].filter((k) => c[k] !== undefined).map((k) => [k, String(c[k])])));
   const [stake, setStake] = useState<boolean>(c.returnStake ?? true); const [colors, setColors] = useState<string>((c.colors ?? []).join(', '));
   const [pay, setPay] = useState<Record<string, Record<string, string>>>(() => Object.fromEntries(Object.entries<any>(c.paytable ?? {}).map(([s, p]) => [s, { 3: String(p[3]), 4: String(p[4]), 5: String(p[5]) }])));
   const [scat, setScat] = useState<Record<string, string>>(() => (c.scatterPay ? { 3: String(c.scatterPay[3]), 4: String(c.scatterPay[4]), 5: String(c.scatterPay[5]) } : ({} as Record<string, string>)));
@@ -47,8 +47,7 @@ function GameCard({ g, onSaved }: { g: any; onSaved: () => void }) {
           <Num id="pm" label="Pay per matching die (× bet)" value={f.perMatchMultiplier} onChange={set('perMatchMultiplier')} step={0.1} />
           <div className="sm:col-span-2"><label className="label" htmlFor="cc">Colours (comma separated)</label><input id="cc" className="input" value={colors} onChange={(e) => setColors(e.target.value)} /></div>
           <label className="flex min-h-[44px] items-center gap-2 self-end"><input type="checkbox" className="h-5 w-5 accent-violet" checked={stake} onChange={(e) => setStake(e.target.checked)} />Return stake on a match</label></>}
-        {g.id === 'super-ace' && <><Num id="wr" label="Win return (basis points)" value={f.winReturnBp} onChange={set('winReturnBp')} step={100} /><Num id="pr" label="Push return (basis points)" value={f.pushReturnBp} onChange={set('pushReturnBp')} step={100} />
-          <Num id="ab" label="Ace bonus (basis points)" value={f.aceBonusBp} onChange={set('aceBonusBp')} step={100} /><Num id="am" label="Aces needed for bonus" value={f.aceBonusMinAces} onChange={set('aceBonusMinAces')} /></>}
+        {g.id === 'super-ace' && <Num id="pr" label="Push return (basis points)" value={f.pushReturnBp} onChange={set('pushReturnBp')} step={100} />}
       </div>
       {g.id === 'scatter-slots' && (
         <div className="mt-4 overflow-x-auto"><p className="mb-2 text-sm text-muted">Paytable: multiples of the line bet for 3, 4 and 5 matching symbols. Reel strips ({c.reels.length} reels × {c.reels[0].length} stops) are fixed in the game module.</p>

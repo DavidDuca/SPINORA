@@ -2,6 +2,7 @@ import { Card, freshShuffledDeck } from './cards';
 import { SuperAceConfig } from './config';
 
 export const HAND_NAMES = ['', 'High Card', 'Pair', 'Flush', 'Straight', 'Three of a Kind', 'Straight Flush'] as const;
+export const SUPER_ACE_WHEEL = [1, 1, 1, 1, 2, 3, 5, 10] as const;
 export interface Eval { rank: number; name: string; tiebreak: number[] }
 
 export function evaluate(hand: Card[]): Eval {
@@ -28,26 +29,26 @@ export function compare(a: Eval, b: Eval): number {
 }
 export function settle(player: Card[], dealer: Card[], bet: number, cfg: SuperAceConfig) {
   const pe = evaluate(player), de = evaluate(dealer), c = compare(pe, de);
-  const aces = player.filter((x) => x.rank === 'A').length;
-  let result: 'win' | 'lose' | 'push', payout = 0, aceBonus = 0;
+  let result: 'win' | 'lose' | 'push', payout = 0;
   if (c > 0) {
-    result = 'win'; payout = Math.floor((bet * cfg.winReturnBp) / 10000);
-    if (aces >= cfg.aceBonusMinAces) { aceBonus = Math.floor((bet * cfg.aceBonusBp) / 10000); payout += aceBonus; }
+    result = 'win';
   } else if (c < 0) result = 'lose';
   else { result = 'push'; payout = Math.floor((bet * cfg.pushReturnBp) / 10000); }
-  return { payout, outcome: { playerHand: player, dealerHand: dealer, playerRank: pe.name, dealerRank: de.name, result, aceBonus } };
+  return { payout, outcome: { playerHand: player, dealerHand: dealer, playerRank: pe.name, dealerRank: de.name, result } };
 }
 
 export function earnsFreeDeal(player: Card[], result: string) {
   return result === 'win' && (evaluate(player).rank >= 4 || player.filter((card) => card.rank === 'A').length >= 2);
 }
 
-export type MultiplierChoice = 'keep' | 'double' | 'ten';
-export function multiplierPayout(bet: number, basePayout: number, choice: MultiplierChoice, hit: boolean) {
-  if (choice === 'keep') return { payout: basePayout, multiplier: 1 };
-  const multiplier = choice === 'double' ? 2 : 10;
-  const profit = Math.max(0, basePayout - bet);
-  return { payout: bet + (hit ? profit * multiplier : 0), multiplier };
+export function roulettePayout(bet: number, slot: number) {
+  const multiplier = SUPER_ACE_WHEEL[slot];
+  if (!Number.isSafeInteger(bet) || bet < 1 || !Number.isInteger(slot) || multiplier === undefined) {
+    throw new RangeError('Invalid Super Ace roulette input');
+  }
+  const payout = bet * multiplier;
+  if (!Number.isSafeInteger(payout)) throw new RangeError('Super Ace roulette payout exceeds the safe integer range');
+  return { payout, multiplier };
 }
 
 export function play(cfg: SuperAceConfig, bet: number) {

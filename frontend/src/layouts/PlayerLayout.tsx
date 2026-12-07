@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Bell, Gamepad2, LayoutDashboard, LogOut, Music2, Plus, User as UserIcon, VolumeX, Wallet } from 'lucide-react';
+import { Bell, Gamepad2, LayoutDashboard, LogOut, Music2, Plus, User as UserIcon, Wallet } from 'lucide-react';
 import { Logo } from '../components/Logo';
 import { Money } from '../components/Money';
 import { Footer } from './PublicLayout';
@@ -15,6 +15,7 @@ const NAV = [
 export default function PlayerLayout() {
   const { user, logout } = useAuth(); const { balance, unread } = useWallet(); const nav = useNavigate(); const [busy, setBusy] = useState(false);
   const music = useBackgroundMusic();
+  const [musicSettingsOpen, setMusicSettingsOpen] = useState(false);
   const out = async () => { setBusy(true); await logout(); nav('/'); };
   return (
     <div className="flex min-h-screen flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
@@ -25,9 +26,20 @@ export default function PlayerLayout() {
             {NAV.map(({ to, label }) => <NavLink key={to} to={to} className={({ isActive }) => `rounded-lg px-3 py-2 text-sm font-medium ${isActive ? 'bg-panel2 text-fg' : 'text-muted hover:text-fg'}`}>{label}</NavLink>)}
           </nav>
           <div className="flex min-w-0 items-center gap-1 sm:gap-2">
-            <button onClick={music.toggle} aria-pressed={music.enabled} aria-label={music.enabled ? 'Turn background music off' : 'Turn background music on'}
-              title={music.enabled && !music.playing ? 'If autoplay is blocked, interact with the page to start music' : undefined}
-              className="btn-ghost !min-h-[40px] !px-3">{music.enabled ? <Music2 size={18} /> : <VolumeX size={18} />}</button>
+            <div className="relative">
+              <button onClick={() => setMusicSettingsOpen((open) => !open)} aria-expanded={musicSettingsOpen} aria-label="Background music settings"
+                className="btn-ghost !min-h-[40px] !px-3"><Music2 size={18} /></button>
+              {musicSettingsOpen && <div className="absolute right-0 top-full z-50 mt-2 w-60 rounded-xl border border-line bg-panel p-4 shadow-xl">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-semibold">Game music</span>
+                  <button onClick={music.toggle} aria-pressed={music.enabled} className="btn-ghost !min-h-[36px] !px-3 text-sm">{music.enabled ? 'On' : 'Off'}</button>
+                </div>
+                <label htmlFor="bgm-volume" className="mt-4 flex justify-between text-sm"><span>Volume</span><span>{Math.round(music.volume * 100)}%</span></label>
+                <input id="bgm-volume" aria-label="Background music volume" className="mt-2 w-full accent-violet" type="range" min="0" max="1" step="0.05" value={music.volume}
+                  onChange={(event) => music.setVolume(Number(event.target.value))} />
+                {music.enabled && !music.playing && <p className="mt-2 text-xs text-muted">If autoplay is blocked, tap the page once to start music.</p>}
+              </div>}
+            </div>
             <Link to="/wallet" aria-label="Wallet balance" className="flex min-w-0 items-center gap-1 rounded-xl border border-line bg-panel px-2 py-2 sm:gap-2 sm:px-3">
               <Wallet size={16} className="text-amber" /><span className="font-semibold">{balance === null ? '—' : <Money minor={balance} />}</span><span className="hidden text-xs text-muted sm:inline">credits</span></Link>
             <Link to="/notifications" aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`} className="btn-ghost relative !min-h-[40px] !px-3"><Bell size={18} />

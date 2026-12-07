@@ -62,7 +62,7 @@ export function HistoryPanel({ title = 'Recent games', loading, rows, describe }
         <ul className="divide-y divide-line">{rows.map((s) => (
           <li key={s.id} className="flex items-center justify-between gap-3 px-5 py-3 text-sm">
             <div className="min-w-0"><p className="truncate">{describe(s)}</p><p className="text-xs text-muted">{fmtDate(s.createdAt)} · {s.outcome?.freeDeal ? 'Free deal' : <>bet <Money minor={s.bet} /></>}</p></div>
-            {s.status === 'pending_gamble' ? <Badge value="Pending payout" /> : s.status === 'open' ? <Badge value="open" /> : <Money minor={s.payout - s.bet} signed className="shrink-0 font-semibold" />}</li>))}</ul>)}
+            {s.status === 'open' ? <Badge value="open" /> : <Money minor={s.payout - s.bet} signed className="shrink-0 font-semibold" />}</li>))}</ul>)}
     </section>
   );
 }

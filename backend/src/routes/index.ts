@@ -46,7 +46,6 @@ api.get('/games/history', authenticate, game.history);
 api.get('/games/color-game/state', authenticate, game.colorState);
 api.get('/games/super-ace/state', authenticate, game.superAceState);
 api.post('/games/super-ace/free-play', authenticate, playLimiter, game.superAceFreePlay);
-api.post('/games/super-ace/:sessionId/multiplier', authenticate, playLimiter, game.superAceMultiplier);
 api.get('/games/:gameId', authenticate, game.get);
 api.post('/games/:gameId/play', authenticate, playLimiter, game.play);
 

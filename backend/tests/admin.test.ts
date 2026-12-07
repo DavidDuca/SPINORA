@@ -134,15 +134,15 @@ describe('game management', () => {
     expect((await A('patch', '/api/admin/games/color-game', { config: { evil: true } })).status).toBe(400);
     expect((await A('patch', '/api/admin/games/scatter-slots', { config: { paytable: { crown: { 3: 50, 4: 10, 5: 5 } } } })).status).toBe(400);
     expect((await A('patch', '/api/admin/games/scatter-slots', { config: { reels: [['wild', 'moon'], [], [], [], []] } })).status).toBe(400);
-    expect((await A('patch', '/api/admin/games/super-ace', { config: { winReturnBp: 99 } })).status).toBe(400);
+    expect((await A('patch', '/api/admin/games/super-ace', { config: { pushReturnBp: 10001 } })).status).toBe(400);
     expect((await A('patch', '/api/admin/games/super-ace', {})).status).toBe(400);
   });
   it('applies new bet limits and config to later plays', async () => {
     const p = await player('a');
-    expect((await A('patch', '/api/admin/games/super-ace', { minBet: 5, maxBet: 20, config: { winReturnBp: 20000 } })).status).toBe(200);
+    expect((await A('patch', '/api/admin/games/super-ace', { minBet: 5, maxBet: 20, config: { pushReturnBp: 9000 } })).status).toBe(200);
     expect((await play(p.cookie, 'super-ace', { bet: 1 })).status).toBe(400); expect((await play(p.cookie, 'super-ace', { bet: 21 })).status).toBe(400);
     expect((await play(p.cookie, 'super-ace', { bet: 10 })).status).toBe(201);
-    expect((await request(app).get('/api/games/super-ace').set(H).set('Cookie', p.cookie)).body.data.config.winReturn).toBe(2);
+    expect((await request(app).get('/api/games/super-ace').set(H).set('Cookie', p.cookie)).body.data.config.pushReturn).toBe(0.9);
   });
   it('config edits never change a round that is already open, and there is no outcome-editing route', async () => {
     const m = new ColorGameManager(null); const round = (await m.openRound())!; m.stop();

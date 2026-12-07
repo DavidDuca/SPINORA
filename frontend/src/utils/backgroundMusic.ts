@@ -1,21 +1,47 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+const MELODY = [659.25, 0, 783.99, 659.25, 880, 659.25, 783.99, 0, 659.25, 523.25, 587.33, 659.25, 783.99, 0, 880, 783.99];
+const BASS = [130.81, 98, 110, 87.31];
 const CHORDS = [
-  [174.61, 220, 261.63, 329.63],
-  [146.83, 174.61, 220, 261.63],
-  [116.54, 146.83, 174.61, 220],
-  [130.81, 164.81, 196, 233.08],
+  [261.63, 329.63, 392],
+  [196, 246.94, 293.66],
+  [220, 261.63, 329.63],
+  [174.61, 220, 261.63],
 ];
+const STEP_MS = 250;
+
+function savedVolume() {
+  try {
+    const stored = localStorage.getItem('spinora.music.volume');
+    const value = stored === null ? 0.9 : Number(stored);
+    return Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0.9;
+  } catch { return 0.9; }
+}
+
+function playNote(context: AudioContext, output: GainNode, frequency: number, when: number, peak: number, wave: OscillatorType, length: number) {
+  const oscillator = context.createOscillator();
+  const envelope = context.createGain();
+  oscillator.type = wave;
+  oscillator.frequency.setValueAtTime(frequency, when);
+  envelope.gain.setValueAtTime(0.0001, when);
+  envelope.gain.exponentialRampToValueAtTime(peak, when + 0.008);
+  envelope.gain.exponentialRampToValueAtTime(0.0001, when + length);
+  oscillator.connect(envelope).connect(output);
+  oscillator.start(when);
+  oscillator.stop(when + length + 0.01);
+}
 
 export function useBackgroundMusic() {
   const [enabled, setEnabled] = useState(() => {
     try { return localStorage.getItem('spinora.music') !== '0'; } catch { return true; }
   });
+  const [volume, setVolume] = useState(savedVolume);
   const [playing, setPlaying] = useState(false);
   const context = useRef<AudioContext | null>(null);
+  const master = useRef<GainNode | null>(null);
+  const volumeRef = useRef(volume);
   const timer = useRef<number>();
   const started = useRef(false);
-  const chordIndex = useRef(0);
 
   const stop = useCallback(() => {
     started.current = false;
@@ -23,6 +49,7 @@ export function useBackgroundMusic() {
     timer.current = undefined;
     const current = context.current;
     context.current = null;
+    master.current = null;
     setPlaying(false);
     if (current && current.state !== 'closed') void current.close();
   }, []);
@@ -33,29 +60,35 @@ export function useBackgroundMusic() {
     try { current = context.current ?? (context.current = new AudioContext()); } catch { return; }
     try { await current.resume(); } catch { return; }
     if (current.state !== 'running' || started.current) return;
+
+    const output = current.createGain();
+    output.gain.setValueAtTime(volumeRef.current, current.currentTime);
+    const limiter = current.createDynamicsCompressor();
+    limiter.threshold.value = -5;
+    limiter.knee.value = 0;
+    limiter.ratio.value = 20;
+    limiter.attack.value = 0.003;
+    limiter.release.value = 0.12;
+    output.connect(limiter).connect(current.destination);
+    master.current = output;
     started.current = true;
     setPlaying(true);
 
-    const playChord = () => {
-      if (!started.current || current.state !== 'running') return;
+    let step = 0;
+    const playStep = () => {
+      if (!started.current || current.state !== 'running' || !master.current) return;
       const now = current.currentTime;
-      for (const [index, frequency] of CHORDS[chordIndex.current % CHORDS.length].entries()) {
-        const oscillator = current.createOscillator();
-        const gain = current.createGain();
-        oscillator.type = index === 0 ? 'sine' : 'triangle';
-        oscillator.frequency.value = frequency;
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.exponentialRampToValueAtTime(index === 0 ? 0.018 : 0.011, now + 1.1);
-        gain.gain.setValueAtTime(index === 0 ? 0.018 : 0.011, now + 2.5);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.8);
-        oscillator.connect(gain).connect(current.destination);
-        oscillator.start(now);
-        oscillator.stop(now + 3.9);
+      const melodyNote = MELODY[step];
+      if (melodyNote) playNote(current, output, melodyNote, now, 0.24, 'triangle', 0.17);
+      if (step % 4 === 0) {
+        const chord = step / 4;
+        playNote(current, output, BASS[chord], now, 0.22, 'sine', 0.32);
+        CHORDS[chord].forEach((note) => playNote(current, output, note, now, 0.05, 'square', 0.12));
       }
-      chordIndex.current++;
-      timer.current = window.setTimeout(playChord, 3600);
+      step = (step + 1) % MELODY.length;
+      timer.current = window.setTimeout(playStep, STEP_MS);
     };
-    playChord();
+    playStep();
   }, [enabled]);
 
   useEffect(() => {
@@ -72,6 +105,12 @@ export function useBackgroundMusic() {
     };
   }, [enabled, start, stop]);
 
+  useEffect(() => {
+    volumeRef.current = volume;
+    try { localStorage.setItem('spinora.music.volume', String(volume)); } catch { /* storage unavailable */ }
+    if (master.current && context.current) master.current.gain.setTargetAtTime(volume, context.current.currentTime, 0.04);
+  }, [volume]);
+
   const toggle = () => {
     setEnabled((value) => {
       const next = !value;
@@ -79,5 +118,5 @@ export function useBackgroundMusic() {
       return next;
     });
   };
-  return { enabled, playing, toggle };
+  return { enabled, playing, volume, setVolume, toggle };
 }
