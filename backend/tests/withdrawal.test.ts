@@ -47,11 +47,27 @@ describe('withdrawal requests', () => {
     expect(r.body.data.withdrawal.status).toBe('Pending');
     expect(r.body.data.withdrawal.accountNumber).toBe('••••7890');
     expect(JSON.stringify(r.body)).not.toContain('1234567890');
-    expect(r.body.data.message).toMatch(/prototype does not transfer funds/i);
+    expect(r.body.data.message).toMatch(/approved requests are paid separately by the operator/i);
     expect(await balance(p.id)).toBe(before - 1000);
     const hold = await WalletTransaction.findOne({ userId: p.id, type: 'withdrawal_hold' });
     expect(hold).toMatchObject({ amount: -1000, previousBalance: before, newBalance: before - 1000 });
     expect(await Notification.countDocuments({ userId: p.id, type: 'withdrawal_submitted' })).toBe(1);
+  });
+
+  it('rewords legacy prototype notices in player notifications', async () => {
+    const p = await player('legacy');
+    await Notification.insertMany([
+      { userId: p.id, type: 'deposit_submitted', title: 'Deposit request submitted', message: 'Request DEP-20261207-ABCD1234 is pending verification. It has not been credited.' },
+      { userId: p.id, type: 'withdrawal_submitted', title: 'Withdrawal request submitted', message: 'Request WDR-20261207-ABCD1234 is pending review. The requested amount is reserved while it is reviewed. This prototype does not transfer funds.' },
+      { userId: p.id, type: 'withdrawal_approved', title: 'Withdrawal approved', message: 'Request WDR-20261207-ABCD1234 was approved for manual payout. This prototype does not transfer funds; the operator must process the payout separately.' },
+    ]);
+
+    const response = await request(app).get('/api/notifications').set(H).set('Cookie', p.cookie);
+    const messages = response.body.data.map((item: { message: string }) => item.message);
+    expect(messages).toHaveLength(3);
+    expect(messages.join(' ')).not.toMatch(/prototype|does not transfer|not been credited/i);
+    expect(messages.join(' ')).toContain('Funds are credited to your wallet after the external payment is verified.');
+    expect(messages.join(' ')).toContain('Approved requests are paid separately by the operator.');
   });
 
   it('validates amount and payout account fields', async () => {
@@ -91,7 +107,7 @@ describe('withdrawal requests', () => {
     expect(await balance(p.id)).toBe(initial);
   });
 
-  it('keeps funds reserved after approval and tells the player no transfer was made', async () => {
+  it('keeps funds reserved after approval and tells the player payouts are made separately', async () => {
     const p = await player('a'); const initial = await balance(p.id);
     const id = (await submit(p.cookie)).body.data.withdrawal.id;
     const r = await review(id, { status: 'Approved', confirm: true, remarks: 'Approved for manual payout' });
@@ -100,7 +116,7 @@ describe('withdrawal requests', () => {
     expect(await WalletTransaction.countDocuments({ userId: p.id, type: 'withdrawal_hold' })).toBe(1);
     expect(await WalletTransaction.countDocuments({ userId: p.id, type: 'withdrawal_refund' })).toBe(0);
     const note = await Notification.findOne({ userId: p.id, type: 'withdrawal_approved' });
-    expect(note?.message).toMatch(/does not transfer funds/i);
+    expect(note?.message).toMatch(/approved requests are paid separately by the operator/i);
   });
 
   it('allows cancellation only while pending and returns the reserved amount', async () => {

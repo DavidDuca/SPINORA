@@ -5,8 +5,8 @@ const DOCS: Record<string, { title: string; body: string[] }> = {
     'SPINORA is a licensed gaming platform. Deposits, wagers and withdrawals are subject to account verification and the operator rules.',
     'You must be at least 18 years old to register. You are responsible for keeping your login details private.',
     'Game results are generated on the server. Results and balances shown in your browser are display copies and cannot be changed by you or by administrators for individual players.',
-    'A deposit request is a request for review. It is not a payment confirmation and is not credited until an administrator has approved it.',
-    'Withdrawal requests include the payout provider and account details you submit. The requested balance is reserved while pending. This prototype records administrator decisions but does not transfer funds.',
+    'Deposit requests are reviewed by the operator. Funds are credited to your wallet after the external payment is verified.',
+    'Withdrawal requests include the payout provider and account details you submit. The requested balance is reserved while pending. Approved requests are paid separately by the operator.',
     'We may suspend accounts that break these terms or the law.'] },
   privacy: { title: 'Privacy policy', body: [
     'We collect the details you give when you register (name, username, email, mobile number, date of birth) and the activity on your account (wallet entries, deposit and withdrawal requests, game sessions). Withdrawal payout details are visible to administrators for request review.',

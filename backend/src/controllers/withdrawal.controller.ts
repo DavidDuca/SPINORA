@@ -11,7 +11,7 @@ export const create = asyncH(async (req, res) => {
   const r = await svc.submitWithdrawal(req.user.id, input);
   ok(res, {
     withdrawal: svc.playerView(r),
-    message: 'Your request was submitted. The amount is reserved while an administrator reviews it. This prototype does not transfer funds.',
+    message: 'Your request was submitted. The amount is reserved while an administrator reviews it. Approved requests are paid separately by the operator.',
   }, 201);
 });
 

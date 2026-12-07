@@ -56,7 +56,7 @@ export default function Deposit() {
       {done && (
         <div role="status" className="card border-ok/50 p-5"><div className="flex items-start gap-3"><CheckCircle2 className="mt-0.5 text-ok" />
           <div><p className="font-bold">Request submitted</p><p className="mt-1 text-sm">Your request ID is <span className="font-mono font-semibold">{done.depositRequestId}</span>. Status: <strong>{done.status}</strong>.</p>
-            <p className="mt-1 text-sm text-muted">Verification is required. Nothing has been added to your wallet yet.</p></div></div></div>)}
+            <p className="mt-1 text-sm text-muted">Requests are reviewed by the operator. Funds are credited to your wallet after the external payment is verified.</p></div></div></div>)}
       {!cfg.enabled ? <ErrorNote>Deposit requests are not available right now.</ErrorNote> : (
         <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
           <div className="card space-y-5 p-5">

@@ -55,7 +55,7 @@ export async function submitWithdrawal(userId: string, input: any) {
     await session.endSession();
   }
   await notify(userId, 'withdrawal_submitted', 'Withdrawal request submitted',
-    `Request ${result.withdrawalRequestId} is pending review. The requested amount is reserved while it is reviewed. This prototype does not transfer funds.`);
+    `Request ${result.withdrawalRequestId} is pending review. The requested amount is reserved while it is reviewed. Approved requests are paid separately by the operator.`);
   return result;
 }
 
@@ -126,7 +126,7 @@ export async function reviewWithdrawal(adminId: string, id: string, input: {
     await session.endSession();
   }
   const messages = {
-    Approved: `Request ${result.withdrawalRequestId} was approved for manual payout. This prototype does not transfer funds; the operator must process the payout separately.`,
+    Approved: `Request ${result.withdrawalRequestId} was approved. Approved requests are paid separately by the operator.`,
     Rejected: `Request ${result.withdrawalRequestId} was rejected. The reserved amount was returned to your wallet. Reason: ${remarks}`,
     'Under Review': `Request ${result.withdrawalRequestId} is being reviewed.`,
   };

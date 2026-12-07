@@ -44,7 +44,8 @@ export async function submitDeposit(userId: string, input: any, file?: Express.M
       mobileNumber: input.mobileNumber, paymentDate: input.paymentDate, paymentTime: input.paymentTime, receiptKey, status: 'Pending',
       history: [{ status: 'Pending', by: userId, at: new Date(), remarks: 'Submitted by player' }],
     });
-    await notify(userId, 'deposit_submitted', 'Deposit request submitted', `Request ${d.depositRequestId} is pending verification. It has not been credited.`);
+    await notify(userId, 'deposit_submitted', 'Deposit request submitted',
+      'Requests are reviewed by the operator. Funds are credited to your wallet after the external payment is verified.');
     return d;
   } catch (e: any) {
     if (e?.code === 11000) throw new AppError(409, 'This reference number has already been submitted');

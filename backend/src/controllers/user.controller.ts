@@ -14,6 +14,21 @@ import { issueSession } from '../services/auth.service';
 
 const paging = (q: any) => ({ page: Math.max(1, Number(q.page) || 1), limit: Math.min(100, Math.max(1, Number(q.limit) || 20)) });
 
+const playerNotification = (notification: any) => {
+  const item = notification.toObject();
+  const depositId = item.message.match(/^(Request DEP-\S+) is pending verification\. It has not been credited\.$/);
+  const withdrawalId = item.message.match(/^(Request WDR-\S+) is pending review\./);
+  const approvedId = item.message.match(/^(Request WDR-\S+) was approved for manual payout\./);
+  if (item.type === 'deposit_submitted' && depositId) {
+    item.message = `${depositId[1]} is under operator review. Funds are credited to your wallet after the external payment is verified.`;
+  } else if (item.type === 'withdrawal_submitted' && withdrawalId) {
+    item.message = `${withdrawalId[1]} is pending review. The requested amount is reserved while it is reviewed. Approved requests are paid separately by the operator.`;
+  } else if (item.type === 'withdrawal_approved' && approvedId) {
+    item.message = `${approvedId[1]} was approved. Approved requests are paid separately by the operator.`;
+  }
+  return item;
+};
+
 export const getProfile = asyncH(async (req, res) => ok(res, publicUser(req.user)));
 export const updateProfile = asyncH(async (req, res) => {
   const b = profileUpdateSchema.parse(req.body); // strict: unknown fields (role, status...) are rejected
@@ -40,7 +55,7 @@ export const notifications = asyncH(async (req, res) => {
   const { page, limit } = paging(req.query);
   const f = { userId: req.user._id };
   const [items, total, unread] = await Promise.all([Notification.find(f).sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit), Notification.countDocuments(f), Notification.countDocuments({ ...f, read: false })]);
-  ok(res, items, 200, { page, limit, total, unread });
+  ok(res, items.map(playerNotification), 200, { page, limit, total, unread });
 });
 export const markRead = asyncH(async (req, res) => {
   const n = await Notification.findOneAndUpdate({ _id: req.params.id, userId: req.user._id }, { read: true }, { new: true });

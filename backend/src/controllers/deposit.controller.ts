@@ -24,7 +24,7 @@ export const qr = asyncH(async (_req, res) => sendFile(res, (await getSettings()
 export const create = asyncH(async (req, res) => {
   const input = depositSchema.parse(req.body); // client-supplied status/userId are ignored
   const d = await svc.submitDeposit(req.user.id, input, req.file);
-  ok(res, { deposit: svc.playerView(d), message: 'Request submitted. It is awaiting administrator verification and has NOT been credited.' }, 201);
+  ok(res, { deposit: svc.playerView(d), message: 'Requests are reviewed by the operator. Funds are credited to your wallet after the external payment is verified.' }, 201);
 });
 export const list = asyncH(async (req, res) => {
   const page = Math.max(1, Number(req.query.page) || 1), limit = Math.min(50, Math.max(1, Number(req.query.limit) || 20));

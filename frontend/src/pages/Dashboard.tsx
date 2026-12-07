@@ -30,7 +30,7 @@ export default function Dashboard() {
           <div className="flex items-center justify-between"><span className="flex items-center gap-2 text-sm text-muted"><BadgeCheck size={16} />Account verification</span><Badge value={d.verificationStatus} /></div>
           <div className="flex items-center justify-between"><span className="flex items-center gap-2 text-sm text-muted"><Clock3 size={16} />Deposit requests</span>
             {d.latestDeposit ? <Badge value={d.latestDeposit.status} /> : <span className="text-sm text-muted">None yet</span>}</div>
-          {d.pendingDeposits > 0 && <p className="text-sm text-amber">{d.pendingDeposits} awaiting review. Pending is not credited.</p>}
+          {d.pendingDeposits > 0 && <p className="text-sm text-amber">{d.pendingDeposits} awaiting review. Wallet credit follows external payment verification.</p>}
         </div>
       </div>
 
