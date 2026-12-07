@@ -53,7 +53,6 @@ export default function Deposit() {
   return (
     <div className="space-y-6">
       <PageTitle title="Deposit request" />
-      <Notice tone="warn">{cfg.notice}</Notice>
       {done && (
         <div role="status" className="card border-ok/50 p-5"><div className="flex items-start gap-3"><CheckCircle2 className="mt-0.5 text-ok" />
           <div><p className="font-bold">Request submitted</p><p className="mt-1 text-sm">Your request ID is <span className="font-mono font-semibold">{done.depositRequestId}</span>. Status: <strong>{done.status}</strong>.</p>

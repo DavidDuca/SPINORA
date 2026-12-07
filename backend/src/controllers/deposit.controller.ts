@@ -17,8 +17,7 @@ const sendFile = async (res: any, key?: string | null) => {
 
 export const config = asyncH(async (_req, res) => {
   const s = (await getSettings()).deposit;
-  ok(res, { enabled: s.enabled, min: s.min, max: s.max, instructions: s.instructions, hasQr: !!s.qrKey, sandbox: !REAL_MONEY_ENABLED,
-    notice: 'Submitting a request does not mean your deposit has been verified or credited.' });
+  ok(res, { enabled: s.enabled, min: s.min, max: s.max, instructions: s.instructions, hasQr: !!s.qrKey, sandbox: !REAL_MONEY_ENABLED });
 });
 export const qr = asyncH(async (_req, res) => sendFile(res, (await getSettings()).deposit.qrKey));
 
