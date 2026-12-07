@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'fs'; import path from 'path';
-import { evaluate, compare, settle } from '../src/games/superAce/engine';
+import { evaluate, compare, settle, earnsFreeDeal, multiplierPayout } from '../src/games/superAce/engine';
 import { buildDeck, freshShuffledDeck, Card } from '../src/games/superAce/cards';
 import { superAceDefaults } from '../src/games/superAce/config';
 import { slotsDefaults } from '../src/games/slots/config';
@@ -49,6 +49,18 @@ describe('Super Ace hand evaluation', () => {
     expect(settle(h('2S', '7H', 'KD'), h('9S', '9H', '4D'), 10000, cfg).payout).toBe(0);
     expect(settle(h('AS', 'KH', '2D'), h('AD', 'KC', '2H'), 10000, cfg).payout).toBe(10000);
     expect(settle(h('9S', '9H', '4D'), h('2S', '7H', 'KD'), 101, cfg).payout % 1).toBe(0);
+  });
+  it('awards free deals only for qualifying paid wins and keeps multipliers on net profit', () => {
+    expect(earnsFreeDeal(h('5S', '6H', '7D'), 'win')).toBe(true);
+    expect(earnsFreeDeal(h('AS', 'AH', '4D'), 'win')).toBe(true);
+    expect(earnsFreeDeal(h('AS', 'KH', '2D'), 'win')).toBe(false);
+    expect(earnsFreeDeal(h('5S', '6H', '7D'), 'lose')).toBe(false);
+
+    expect(multiplierPayout(100, 190, 'keep', true)).toEqual({ payout: 190, multiplier: 1 });
+    expect(multiplierPayout(100, 190, 'double', true)).toEqual({ payout: 280, multiplier: 2 });
+    expect(multiplierPayout(100, 190, 'double', false)).toEqual({ payout: 100, multiplier: 2 });
+    expect(multiplierPayout(100, 190, 'ten', true)).toEqual({ payout: 1000, multiplier: 10 });
+    expect(multiplierPayout(100, 190, 'ten', false)).toEqual({ payout: 100, multiplier: 10 });
   });
 });
 

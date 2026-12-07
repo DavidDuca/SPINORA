@@ -5,6 +5,7 @@ import { app, H, player, play } from './helpers';
 import { Wallet } from '../src/models/Wallet';
 import { WalletTransaction } from '../src/models/WalletTransaction';
 import { GameSession } from '../src/models/GameSession';
+import { SuperAceFreeDeal } from '../src/models/SuperAceFreeDeal';
 import { PlatformSettings } from '../src/models/PlatformSettings';
 import { settle } from '../src/games/superAce/engine';
 import { superAceDefaults } from '../src/games/superAce/config';
@@ -27,9 +28,14 @@ describe.each(['scatter-slots', 'super-ace'])('%s (instant game)', (game) => {
   it('debits, credits and records every spin with a consistent ledger', async () => {
     const p = await player('a'); const start = await bal(p.id); let net = 0;
     for (let i = 0; i < 25; i++) {
-      const r = await play(p.cookie, game, { bet: 10 });
+      let r = await play(p.cookie, game, { bet: 10 });
       expect(r.status).toBe(201);
-      const s = r.body.data.session; net += s.payout - s.bet;
+      let s = r.body.data.session;
+      if (game === 'super-ace' && s.status === 'pending_gamble') {
+        r = await request(app).post(`/api/games/super-ace/${s.id}/multiplier`).set(H).set('Cookie', p.cookie).send({ choice: 'keep' });
+        expect(r.status).toBe(200); s = r.body.data.session;
+      }
+      net += s.payout - s.bet;
       expect(r.body.data.balance).toBe(start + net);
       expect(await GameSession.findById(s.id)).toBeTruthy();
       const txs = await WalletTransaction.find({ referenceId: s.id });
@@ -96,10 +102,52 @@ describe('super-ace server-side settlement', () => {
   it('payout equals the rules applied to the cards the SERVER dealt', async () => {
     const p = await player('a');
     for (let i = 0; i < 20; i++) {
-      const s = (await play(p.cookie, 'super-ace', { bet: 7.77 })).body.data.session;
+      let s = (await play(p.cookie, 'super-ace', { bet: 7.77 })).body.data.session;
       const o = s.outcome; expect(o.playerHand).toHaveLength(3); expect(o.dealerHand).toHaveLength(3);
       expect(new Set([...o.playerHand, ...o.dealerHand].map((c: any) => c.rank + c.suit)).size).toBe(6); // no duplicate cards
-      expect(s.payout).toBe(settle(o.playerHand, o.dealerHand, 777, superAceDefaults.config).payout);
+      const expected = settle(o.playerHand, o.dealerHand, 777, superAceDefaults.config).payout;
+      if (s.status === 'pending_gamble') {
+        expect(o.basePayout).toBe(expected);
+        s = (await request(app).post(`/api/games/super-ace/${s.id}/multiplier`).set(H).set('Cookie', p.cookie).send({ choice: 'keep' })).body.data.session;
+      }
+      expect(s.payout).toBe(expected);
     }
+  });
+
+  it('holds a win until a multiplier choice and settles it once', async () => {
+    const p = await player('ace_multiplier'); let pending: any; let pendingBalance = 0;
+    for (let i = 0; i < 30 && !pending; i++) {
+      const r = await play(p.cookie, 'super-ace', { bet: 1 });
+      expect(r.status).toBe(201);
+      if (r.body.data.session.status === 'pending_gamble') { pending = r.body.data.session; pendingBalance = r.body.data.balance; }
+    }
+    expect(pending).toBeTruthy();
+    expect(pending.payout).toBe(0);
+    const settled = await request(app).post(`/api/games/super-ace/${pending.id}/multiplier`).set(H).set('Cookie', p.cookie).send({ choice: 'keep' });
+    expect(settled.status).toBe(200);
+    expect(settled.body.data.session).toMatchObject({ status: 'completed', payout: pending.outcome.basePayout });
+    expect(settled.body.data.balance).toBe(pendingBalance + pending.outcome.basePayout);
+    expect(await WalletTransaction.countDocuments({ referenceId: pending.id, type: 'game_credit' })).toBe(1);
+    const duplicate = await request(app).post(`/api/games/super-ace/${pending.id}/multiplier`).set(H).set('Cookie', p.cookie).send({ choice: 'keep' });
+    expect(duplicate.status).toBe(200); expect(duplicate.body.data.duplicate).toBe(true);
+    expect((await request(app).post(`/api/games/super-ace/${pending.id}/multiplier`).set(H).set('Cookie', p.cookie).send({ choice: 'ten' })).status).toBe(409);
+  });
+
+  it('plays a saved free deal without debiting a stake and consumes it once', async () => {
+    const p = await player('ace_free_deal');
+    const source = await GameSession.create({ userId: p.id, gameId: 'super-ace', bet: 100, payout: 0, outcome: {}, status: 'completed' });
+    await SuperAceFreeDeal.create({ userId: p.id, sourceSessionId: source.id, bet: 100, configSnapshot: superAceDefaults.config });
+    const state = await request(app).get('/api/games/super-ace/state').set(H).set('Cookie', p.cookie);
+    expect(state.body.data.freeDeals).toBe(1);
+    const before = await bal(p.id);
+    const r = await request(app).post('/api/games/super-ace/free-play').set(H).set('Cookie', p.cookie).set('Idempotency-Key', 'free-deal-001').send({});
+    expect(r.status).toBe(201);
+    expect(r.body.data.session).toMatchObject({ bet: 0, status: 'completed' });
+    expect(r.body.data.session.outcome).toMatchObject({ freeDeal: true, freeDealStake: 100 });
+    expect(await WalletTransaction.countDocuments({ referenceId: r.body.data.session.id, type: 'game_debit' })).toBe(0);
+    expect(r.body.data.balance).toBe(before + r.body.data.session.payout);
+    const duplicate = await request(app).post('/api/games/super-ace/free-play').set(H).set('Cookie', p.cookie).set('Idempotency-Key', 'free-deal-001').send({});
+    expect(duplicate.status).toBe(201); expect(duplicate.body.data.session.id).toBe(r.body.data.session.id);
+    expect((await request(app).get('/api/games/super-ace/state').set(H).set('Cookie', p.cookie)).body.data.freeDeals).toBe(0);
   });
 });

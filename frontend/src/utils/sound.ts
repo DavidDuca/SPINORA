@@ -14,7 +14,7 @@ export function useSound() {
       o.connect(g).connect(c.destination); o.start(); o.stop(c.currentTime + ms / 1000);
     } catch { /* audio unavailable */ }
   }, [on]);
-  const win = useCallback(() => { [523, 659, 784].forEach((f, i) => setTimeout(() => beep(f, 140, 'triangle'), i * 110)); }, [beep]);
+  const win = useCallback((vol = 0.05) => { [523, 659, 784].forEach((f, i) => setTimeout(() => beep(f, 140, 'triangle', vol), i * 110)); }, [beep]);
   return { on, toggle, beep, win };
 }
 export const prefersReducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

@@ -28,7 +28,7 @@ type SelectInputProps = SelectHTMLAttributes<HTMLSelectElement> & { label: strin
 const STATUS: Record<string, string> = {
   Pending: 'bg-amber-soft text-amber', 'Under Review': 'bg-violet-soft text-violet', Approved: 'bg-ok-soft text-ok', Rejected: 'bg-coral-soft text-coral', Cancelled: 'bg-panel2 text-muted',
   active: 'bg-ok-soft text-ok', suspended: 'bg-coral-soft text-coral', verified: 'bg-ok-soft text-ok', unverified: 'bg-panel2 text-muted', pending: 'bg-amber-soft text-amber', rejected: 'bg-coral-soft text-coral',
-  available: 'bg-ok-soft text-ok', unavailable: 'bg-panel2 text-muted', completed: 'bg-ok-soft text-ok', open: 'bg-violet-soft text-violet',
+  available: 'bg-ok-soft text-ok', unavailable: 'bg-panel2 text-muted', completed: 'bg-ok-soft text-ok', open: 'bg-violet-soft text-violet', 'Pending payout': 'bg-amber-soft text-amber',
 };
 export const Badge = ({ value, className = '' }: { value: string; className?: string }) => (
   <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${STATUS[value] ?? 'bg-panel2 text-muted'} ${className}`}>{value}</span>

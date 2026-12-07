@@ -37,6 +37,19 @@ export function settle(player: Card[], dealer: Card[], bet: number, cfg: SuperAc
   else { result = 'push'; payout = Math.floor((bet * cfg.pushReturnBp) / 10000); }
   return { payout, outcome: { playerHand: player, dealerHand: dealer, playerRank: pe.name, dealerRank: de.name, result, aceBonus } };
 }
+
+export function earnsFreeDeal(player: Card[], result: string) {
+  return result === 'win' && (evaluate(player).rank >= 4 || player.filter((card) => card.rank === 'A').length >= 2);
+}
+
+export type MultiplierChoice = 'keep' | 'double' | 'ten';
+export function multiplierPayout(bet: number, basePayout: number, choice: MultiplierChoice, hit: boolean) {
+  if (choice === 'keep') return { payout: basePayout, multiplier: 1 };
+  const multiplier = choice === 'double' ? 2 : 10;
+  const profit = Math.max(0, basePayout - bet);
+  return { payout: bet + (hit ? profit * multiplier : 0), multiplier };
+}
+
 export function play(cfg: SuperAceConfig, bet: number) {
   const d = freshShuffledDeck();
   return settle(d.slice(0, 3), d.slice(3, 6), bet, cfg);

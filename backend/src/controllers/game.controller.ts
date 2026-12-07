@@ -2,7 +2,7 @@ import { asyncH } from '../middleware/error';
 import { ok } from '../utils/response';
 import { AppError } from '../utils/errors';
 import { isGameId, GAMES } from '../games/registry';
-import { instantPlaySchema, colorPlaySchema } from '../validators/game';
+import { instantPlaySchema, colorPlaySchema, superAceFreePlaySchema, superAceMultiplierSchema } from '../validators/game';
 import * as svc from '../services/game.service';
 import { recentResults, roundView } from '../sockets/colorGame';
 import { toMinor } from '../utils/money';
@@ -29,3 +29,14 @@ export const play = asyncH(async (req, res) => {
 });
 export const history = asyncH(async (req, res) => { const r = await svc.history(req.user.id, req.query); ok(res, r.items, 200, r.meta); });
 export const colorState = asyncH(async (_req, res) => { const r = await svc.currentColorRound(); ok(res, { round: r ? roundView(r) : null, recent: await recentResults() }); });
+export const superAceState = asyncH(async (req, res) => ok(res, await svc.superAceState(req.user.id)));
+export const superAceFreePlay = asyncH(async (req, res) => {
+  superAceFreePlaySchema.parse(req.body);
+  const key = idem(req);
+  if (!key) throw new AppError(400, 'An Idempotency-Key header is required.');
+  ok(res, await svc.playSuperAceFreeDeal(req.user.id, `free:${key}`), 201);
+});
+export const superAceMultiplier = asyncH(async (req, res) => {
+  const { choice } = superAceMultiplierSchema.parse(req.body);
+  ok(res, await svc.resolveSuperAceMultiplier(req.user.id, req.params.sessionId, choice));
+});
