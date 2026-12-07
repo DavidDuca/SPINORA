@@ -20,7 +20,7 @@ const valid = {
 beforeAll(startDb); afterAll(stopDb); beforeEach(resetDb);
 
 describe('registration', () => {
-  it('registers, normalizes fields, allocates virtual credits, sets cookies, hides secrets', async () => {
+  it('registers, normalizes fields, allocates the starting balance, sets cookies, hides secrets', async () => {
     const res = await request(app).post('/api/auth/register').set(H).send(valid);
     expect(res.status).toBe(201);
     expect(res.body.data.user).toMatchObject({ username: 'juan_01', email: 'juan@example.com', mobile: '+639171234567', role: 'player' });

@@ -9,7 +9,7 @@ const uid = () => new mongoose.Types.ObjectId().toString();
 beforeAll(startDb); afterAll(stopDb); beforeEach(resetDb);
 
 describe('wallet', () => {
-  it('allocates initial virtual credits with a ledger entry', async () => {
+  it('allocates the initial account balance with a ledger entry', async () => {
     const u = uid(); await createWallet(u, 100000);
     expect(await getBalance(u)).toBe(100000);
     const txs = await WalletTransaction.find({ userId: u });

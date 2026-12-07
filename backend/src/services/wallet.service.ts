@@ -59,7 +59,7 @@ export async function createWallet(userId: mongoose.Types.ObjectId | string, ini
   await Wallet.create([{ userId, balance: 0 }], { session });
   if (initialMinor > 0) {
     await applyTransaction(
-      { userId, type: 'initial_allocation', amount: initialMinor, idempotencyKey: `init:${userId}`, description: 'Initial virtual credits (not withdrawable)' },
+      { userId, type: 'initial_allocation', amount: initialMinor, idempotencyKey: `init:${userId}`, description: 'Initial account balance' },
       session
     );
   }

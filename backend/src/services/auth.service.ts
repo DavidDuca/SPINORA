@@ -42,7 +42,7 @@ export async function register(input: any) {
       await createWallet(u._id, settings.initialCredits, session);
       user = u;
     });
-    await notify(user._id, 'registration', 'Welcome to SPINORA', 'Your account is ready. Your starting balance is virtual credits and cannot be withdrawn.');
+    await notify(user._id, 'registration', 'Welcome to SPINORA', 'Your account is ready and your starting balance is available.');
     return user;
   } catch (e: any) {
     if (e?.code === 11000) {

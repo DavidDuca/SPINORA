@@ -16,7 +16,7 @@ export async function effective(gameId: GameId) {
 }
 function checkBet(e: Awaited<ReturnType<typeof effective>>, bet: number) {
   if (!e.enabled) throw new AppError(403, `${e.def.name} is currently unavailable`, 'GAME_DISABLED');
-  if (!Number.isInteger(bet) || bet < e.minBet || bet > e.maxBet) throw new AppError(400, `Bet must be between ${e.minBet / 100} and ${e.maxBet / 100} virtual credits`, 'INVALID_BET');
+  if (!Number.isInteger(bet) || bet < e.minBet || bet > e.maxBet) throw new AppError(400, `Bet must be between ${e.minBet / 100} and ${e.maxBet / 100}`, 'INVALID_BET');
 }
 const emitWallet = async (userId: string) => getIo()?.to(`user:${userId}`).emit('wallet:update', { balance: await getBalance(userId) });
 const sessionView = (s: any) => ({ id: s.id, gameId: s.gameId, roundId: s.roundId, bet: s.bet, payout: s.payout, outcome: s.outcome, status: s.status, createdAt: s.createdAt });

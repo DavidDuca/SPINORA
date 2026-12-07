@@ -92,7 +92,7 @@ export const adjust = asyncH(async (req, res) => {
     referenceId: `ADJ-${key}`, description: `Admin adjustment: ${b.reason}` });
   if (!duplicate) {
     await audit(req.user.id, 'wallet.adjustment', 'User', u.id, { amount, reason: b.reason, transactionId: tx.id, previousBalance: tx.previousBalance, newBalance: tx.newBalance });
-    await notify(u._id, 'wallet_adjustment', 'Wallet adjusted', `Your virtual-credit balance was adjusted by ${(amount / 100).toFixed(2)}. Reason: ${b.reason}`);
+    await notify(u._id, 'wallet_adjustment', 'Wallet adjusted', `Your account balance was adjusted by ${(amount / 100).toFixed(2)}. Reason: ${b.reason}`);
     getIo()?.to(`user:${u.id}`).emit('wallet:update', { balance: tx.newBalance });
   }
   ok(res, { transaction: tx, duplicate }, duplicate ? 200 : 201);

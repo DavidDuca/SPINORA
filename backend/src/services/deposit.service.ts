@@ -29,7 +29,7 @@ export async function submitDeposit(userId: string, input: any, file?: Express.M
   const s = (await getSettings()).deposit;
   if (!s.enabled) throw new AppError(403, 'Deposits are currently unavailable');
   const amount = toMinor(input.amount);
-  if (amount < s.min || amount > s.max) throw new AppError(400, `Amount must be between ${s.min / 100} and ${s.max / 100} virtual credits`);
+  if (amount < s.min || amount > s.max) throw new AppError(400, `Amount must be between ${s.min / 100} and ${s.max / 100}`);
   const referenceNormalized = normalizeReference(input.referenceNumber);
   if (await DepositRequest.exists({ referenceNormalized })) throw new AppError(409, 'This reference number has already been submitted');
   let receiptKey: string | undefined;
@@ -80,16 +80,16 @@ export async function reviewDeposit(adminId: string, id: string, input: { status
         throw new AppError(409, `Request is already ${cur.status} and cannot be changed to ${input.status}`);
       }
       if (input.status === 'Approved') {
-        // Virtual-credit prototype only. Exactly-once is guaranteed by the status guard above AND the idempotency key.
+        // Exactly-once is guaranteed by the status guard above AND the idempotency key.
         await applyTransaction({ userId: d.userId, type: 'deposit_credit', amount: d.requestedAmount, idempotencyKey: `deposit:${d.id}`,
-          referenceId: d.depositRequestId, description: `Deposit ${d.depositRequestId} approved (virtual credits, sandbox)` }, session);
+          referenceId: d.depositRequestId, description: `Deposit ${d.depositRequestId} approved` }, session);
       }
       await audit(adminId, `deposit.${input.status.toLowerCase().replace(' ', '_')}`, 'DepositRequest', d.depositRequestId, { remarks, amount: d.requestedAmount });
       result = d;
     });
   } finally { await session.endSession(); }
   const titles: Record<string, [string, string]> = {
-    Approved: ['Deposit approved', `Request ${result.depositRequestId} was approved and virtual credits were added to your wallet.`],
+    Approved: ['Deposit approved', `Request ${result.depositRequestId} was approved and funds were added to your wallet.`],
     Rejected: ['Deposit rejected', `Request ${result.depositRequestId} was rejected. Reason: ${remarks}`],
     'Under Review': ['Deposit under review', `Request ${result.depositRequestId} is being reviewed.`],
   };

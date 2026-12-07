@@ -1,4 +1,4 @@
-/** Original prototype rule set: "Super Ace Showdown" (three-card showdown vs. the dealer). */
+/** Rule set: "Super Ace Showdown" (three-card showdown vs. the dealer). */
 export interface SuperAceConfig {
   winReturnBp: number;  // total returned on a win, in basis points of the bet (19000 = 1.9x, i.e. pays 0.9 to 1)
   pushReturnBp: number; // returned on a tie (10000 = stake back)

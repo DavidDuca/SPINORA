@@ -7,6 +7,6 @@ export interface ColorGameConfig {
   resultSeconds: number;     // pause showing the result before the next round
 }
 export const colorGameDefaults = {
-  enabled: true, minBet: 100, maxBet: 100000, // 1 - 1,000 virtual credits (minor units)
+  enabled: true, minBet: 100, maxBet: 100000,
   config: { colors: ['red', 'blue', 'green', 'yellow', 'pink', 'white'], diceCount: 3, perMatchMultiplier: 1, returnStake: true, roundSeconds: 30, resultSeconds: 8 } as ColorGameConfig,
 };
