@@ -1,8 +1,13 @@
 import { useCallback, useRef, useState } from 'react';
 
-/** Tiny synthesized sound effects (no audio assets). Off by default; the choice is remembered. */
-export function useSound() {
-  const [on, setOn] = useState(() => { try { return localStorage.getItem('spinora.sound') === '1'; } catch { return false; } });
+/** Tiny synthesized sound effects (no audio assets). The choice is remembered. */
+export function useSound(defaultOn = false) {
+  const [on, setOn] = useState(() => {
+    try {
+      const saved = localStorage.getItem('spinora.sound');
+      return saved === null ? defaultOn : saved === '1';
+    } catch { return defaultOn; }
+  });
   const ctx = useRef<AudioContext | null>(null);
   const toggle = () => setOn((v) => { const n = !v; try { localStorage.setItem('spinora.sound', n ? '1' : '0'); } catch { /* storage unavailable */ } return n; });
   const beep = useCallback((freq = 440, ms = 90, type: OscillatorType = 'sine', vol = 0.05) => {
