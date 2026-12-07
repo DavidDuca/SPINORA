@@ -68,10 +68,12 @@ type AceRound = {
   };
 };
 
-function RoundResultOverlay({ round, open, spinning, rotation, multipliers, onClose }: {
+type WinPhase = 'intro' | 'wheel' | 'prize' | null;
+
+function RoundResultOverlay({ round, open, phase, rotation, multipliers, onClose }: {
   round: AceRound | null;
   open: boolean;
-  spinning: boolean;
+  phase: WinPhase;
   rotation: number;
   multipliers: number[];
   onClose: () => void;
@@ -80,17 +82,19 @@ function RoundResultOverlay({ round, open, spinning, rotation, multipliers, onCl
   const { outcome } = round;
   const won = outcome.result === 'win';
   const lost = outcome.result === 'lose';
-  const settled = !spinning;
+  const spinning = phase === 'wheel';
+  const settled = phase === 'prize';
   const hasWheelResult = Number.isInteger(outcome.rouletteSlot) && Number.isInteger(outcome.rouletteMultiplier);
+  const canClose = !won || settled;
 
   return (
     <div className="ace-result-backdrop fixed inset-0 z-[60] grid place-items-center overflow-y-auto p-4">
       <section role="dialog" aria-modal="true" aria-labelledby="ace-result-title"
         className={`ace-result-card relative w-full max-w-sm overflow-hidden rounded-2xl border p-5 text-center shadow-2xl sm:p-6 ${won ? 'border-amber/60 bg-panel' : lost ? 'border-coral/50 bg-panel' : 'border-violet/50 bg-panel'}`}>
-        {(!won || settled) && <button onClick={onClose} aria-label="Close result" className="absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full border border-line bg-ink/70 text-muted transition hover:text-fg">
+        {canClose && <button onClick={onClose} aria-label="Close result" className="absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full border border-line bg-ink/70 text-muted transition hover:text-fg">
           <X size={18} />
         </button>}
-        {won && settled && <div className="ace-confetti pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        {won && (phase === 'intro' || settled) && <div key={phase} className="ace-confetti pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
           {Array.from({ length: 18 }, (_, i) => <span key={i} style={{ left: `${(i * 37) % 100}%`, background: CONFETTI_COLORS[i % CONFETTI_COLORS.length], animationDelay: `${(i % 6) * 70}ms` }} />)}
         </div>}
         <div className={`relative mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full ${won ? 'bg-amber/15 text-amber' : lost ? 'bg-coral/15 text-coral' : 'bg-violet/15 text-violet'}`}>
@@ -100,10 +104,15 @@ function RoundResultOverlay({ round, open, spinning, rotation, multipliers, onCl
           {won ? (outcome.freeDeal ? 'Free deal win' : 'You won') : lost ? 'Dealer wins' : 'Push'}
         </p>
         <h2 id="ace-result-title" className="relative mt-1 font-display text-2xl font-extrabold">
-          {won ? (spinning ? 'Your prize is spinning' : 'Prize unlocked!') : lost ? 'Better luck next deal' : 'Bet returned'}
+          {won ? phase === 'intro' ? 'You won!' : spinning ? 'Your prize is spinning' : 'Prize unlocked!' : lost ? 'Better luck next deal' : 'Bet returned'}
         </h2>
         <p className="relative mt-1 text-sm text-muted">{outcome.playerRank} vs {outcome.dealerRank}</p>
-        {won && hasWheelResult ? (
+        {won && phase === 'intro' ? (
+          <div className="ace-prize-reveal relative mt-5 rounded-xl border border-amber/40 bg-amber/10 px-4 py-5">
+            <p className="text-lg font-bold text-amber">Congratulations!</p>
+            <p className="mt-1 text-sm text-muted">Your winning hand is in. Get ready to spin for your multiplier!</p>
+          </div>
+        ) : won && (phase === 'wheel' || settled) && hasWheelResult ? (
           <>
             <div className="relative mt-3">
               <PrizeWheel multipliers={multipliers} rotation={rotation} slot={settled ? outcome.rouletteSlot : undefined} spinning={spinning} />
@@ -120,7 +129,7 @@ function RoundResultOverlay({ round, open, spinning, rotation, multipliers, onCl
           <div className="relative mt-5 rounded-xl border border-amber/40 bg-amber/10 px-4 py-4">
             <p className="text-xs font-semibold uppercase tracking-wider text-amber">Prize payout</p>
             <p className="mt-1 font-display text-3xl font-extrabold"><Money minor={round.payout} /></p>
-            <p className="mt-1 text-xs text-muted">The wheel result could not be displayed.</p>
+            <p className="mt-1 text-xs text-muted">{phase === 'intro' ? 'Your winning hand is in. Your prize is being prepared.' : 'The wheel result could not be displayed.'}</p>
           </div>
         ) : (
           <div className="relative mt-5 rounded-xl border border-line bg-ink/60 px-4 py-4">
@@ -128,7 +137,7 @@ function RoundResultOverlay({ round, open, spinning, rotation, multipliers, onCl
             {outcome.freeDealAwarded && <p className="mt-2 text-sm font-semibold text-violet">You earned a bonus free deal!</p>}
           </div>
         )}
-        {settled && <button autoFocus onClick={onClose} className="btn-primary relative mt-5 w-full !min-h-[48px]">
+        {(!won || settled) && <button autoFocus onClick={onClose} className="btn-primary relative mt-5 w-full !min-h-[48px]">
           {won ? 'Continue' : 'Deal again'}
         </button>}
       </section>
@@ -163,8 +172,8 @@ export default function SuperAce({ game }: { game: GameInfo }) {
   const [bet, setBet] = useState('1.00'); const [err, setErr] = useState(''); const [betErr, setBetErr] = useState('');
   const [round, setRound] = useState<AceRound | null>(null); const [shown, setShown] = useState(0); const [busy, setBusy] = useState(false);
   const [freeDeals, setFreeDeals] = useState(0); const [wheelRotation, setWheelRotation] = useState(0); const [wheelSpinning, setWheelSpinning] = useState(false);
-  const [resultOpen, setResultOpen] = useState(false);
-  const timer = useRef<number>(); const finishTimer = useRef<number>(); const wheelFrame = useRef<number>(); const wheelTimer = useRef<number>();
+  const [resultOpen, setResultOpen] = useState(false); const [winPhase, setWinPhase] = useState<WinPhase>(null);
+  const timer = useRef<number>(); const finishTimer = useRef<number>(); const introTimer = useRef<number>(); const wheelFrame = useRef<number>(); const wheelTimer = useRef<number>();
   const winSound = useRef(sound.win); winSound.current = sound.win;
   const wheelSpinningRef = useRef(wheelSpinning); wheelSpinningRef.current = wheelSpinning;
   const multipliers = game.config.wheelMultipliers as number[];
@@ -183,6 +192,7 @@ export default function SuperAce({ game }: { game: GameInfo }) {
       active = false;
       if (timer.current !== undefined) window.clearInterval(timer.current);
       if (finishTimer.current !== undefined) window.clearTimeout(finishTimer.current);
+      if (introTimer.current !== undefined) window.clearTimeout(introTimer.current);
       if (wheelFrame.current !== undefined) window.cancelAnimationFrame(wheelFrame.current);
       if (wheelTimer.current !== undefined) window.clearTimeout(wheelTimer.current);
     };
@@ -191,21 +201,46 @@ export default function SuperAce({ game }: { game: GameInfo }) {
   useEffect(() => {
     if (!resultOpen) return;
     const previousOverflow = document.body.style.overflow;
-    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === 'Escape' && !wheelSpinningRef.current) setResultOpen(false); };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !wheelSpinningRef.current && winPhase !== 'intro' && winPhase !== 'wheel') setResultOpen(false);
+    };
     document.body.style.overflow = 'hidden';
     document.addEventListener('keydown', closeOnEscape);
     return () => {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener('keydown', closeOnEscape);
     };
-  }, [resultOpen]);
+  }, [resultOpen, winPhase]);
 
   useEffect(() => {
-    if (!round || shown < 6 || round.outcome?.result !== 'win') { setWheelSpinning(false); return; }
+    if (!round || shown < 6 || round.outcome?.result !== 'win' || winPhase !== null) return;
+    setResultOpen(true);
+    setWinPhase('intro');
+    winSound.current(0.32);
+  }, [round?.id, shown, winPhase]);
+
+  useEffect(() => {
+    if (winPhase !== 'intro') return;
+    introTimer.current = window.setTimeout(() => {
+      const slot = round?.outcome.rouletteSlot;
+      if (!Number.isInteger(slot) || (slot as number) < 0 || (slot as number) >= multipliers.length) {
+        setWinPhase('prize');
+        if (round) addWinnings(round.payout);
+        winSound.current(0.32);
+        return;
+      }
+      setWinPhase('wheel');
+    }, prefersReducedMotion() ? 900 : 2200);
+    return () => {
+      if (introTimer.current !== undefined) window.clearTimeout(introTimer.current);
+    };
+  }, [winPhase, round?.id, multipliers.length, addWinnings]);
+
+  useEffect(() => {
+    if (winPhase !== 'wheel' || !round) return;
     const slot = round.outcome.rouletteSlot;
     if (typeof slot !== 'number' || !Number.isInteger(slot) || slot < 0 || slot >= multipliers.length) {
-      setWheelSpinning(false);
-      setResultOpen(true);
+      setWinPhase('prize');
       addWinnings(round.payout);
       winSound.current(0.32);
       return;
@@ -213,16 +248,16 @@ export default function SuperAce({ game }: { game: GameInfo }) {
     if (prefersReducedMotion()) {
       setWheelRotation((rotation) => wheelTarget(rotation, slot));
       setWheelSpinning(false);
-      setResultOpen(true);
+      setWinPhase('prize');
       addWinnings(round.payout);
       winSound.current(0.32);
       return;
     }
     setWheelSpinning(true);
-    setResultOpen(true);
     wheelFrame.current = window.requestAnimationFrame(() => setWheelRotation((rotation) => wheelTarget(rotation, slot)));
     wheelTimer.current = window.setTimeout(() => {
       setWheelSpinning(false);
+      setWinPhase('prize');
       addWinnings(round.payout);
       winSound.current(0.32);
     }, 4600);
@@ -230,7 +265,7 @@ export default function SuperAce({ game }: { game: GameInfo }) {
       if (wheelFrame.current !== undefined) window.cancelAnimationFrame(wheelFrame.current);
       if (wheelTimer.current !== undefined) window.clearTimeout(wheelTimer.current);
     };
-  }, [round?.id, shown, multipliers.length, addWinnings]);
+  }, [winPhase, round?.id, multipliers.length, addWinnings]);
 
   useEffect(() => {
     if (!wheelSpinning || !sound.on) return;
@@ -276,7 +311,7 @@ export default function SuperAce({ game }: { game: GameInfo }) {
   const deal = async () => {
     const e = checkBet(game, bet, balance); setBetErr(e); setErr(''); if (e) return;
     sound.activate();
-    setBusy(true); setResultOpen(false); setRound(null); setShown(0); setWheelRotation(0);
+    setBusy(true); setResultOpen(false); setWinPhase(null); setWheelSpinning(false); setRound(null); setShown(0); setWheelRotation(0);
     try {
       const r = (await api.post(`/games/${game.id}/play`, { bet: Number(bet) }, { headers: { 'Idempotency-Key': uid() } })).data.data;
       reveal(r.session, r.balance);
@@ -285,7 +320,7 @@ export default function SuperAce({ game }: { game: GameInfo }) {
 
   const playFreeDeal = async () => {
     sound.activate();
-    setBusy(true); setResultOpen(false); setRound(null); setShown(0); setWheelRotation(0); setErr('');
+    setBusy(true); setResultOpen(false); setWinPhase(null); setWheelSpinning(false); setRound(null); setShown(0); setWheelRotation(0); setErr('');
     try {
       const r = (await api.post('/games/super-ace/free-play', {}, { headers: { 'Idempotency-Key': uid() } })).data.data;
       reveal(r.session, r.balance);
@@ -293,7 +328,7 @@ export default function SuperAce({ game }: { game: GameInfo }) {
   };
 
   const o = round?.outcome; const cardsRevealed = round && shown >= 6;
-  const controlsLoading = busy || wheelSpinning;
+  const controlsLocked = busy || winPhase === 'intro' || winPhase === 'wheel' || wheelSpinning;
   return (
     <div>
       <GameHeader game={game} sound={sound} sessionWinnings={winnings} />
@@ -308,14 +343,14 @@ export default function SuperAce({ game }: { game: GameInfo }) {
           </div>
           <div className="card space-y-4 p-4 sm:p-5">
             <div className="grid items-end gap-4 sm:grid-cols-[minmax(0,1fr)_auto]">
-              <BetPanel game={game} value={bet} onChange={(v) => { setBet(v); setBetErr(''); }} disabled={busy || wheelSpinning} error={betErr} />
-              <Busy onClick={deal} loading={controlsLoading} className="btn-coral !min-h-[68px] w-full gap-3 px-10 text-xl font-extrabold shadow-lg shadow-coral/20 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0 sm:w-auto">
-                {!controlsLoading && <Play size={22} fill="currentColor" />}Deal
+              <BetPanel game={game} value={bet} onChange={(v) => { setBet(v); setBetErr(''); }} disabled={controlsLocked} error={betErr} />
+              <Busy onClick={deal} loading={busy || wheelSpinning} disabled={controlsLocked} className="btn-coral !min-h-[68px] w-full gap-3 px-10 text-xl font-extrabold shadow-lg shadow-coral/20 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0 sm:w-auto">
+                {!busy && !wheelSpinning && <Play size={22} fill="currentColor" />}Deal
               </Busy>
             </div>
             {freeDeals > 0 && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-violet/40 bg-violet-soft p-3">
               <p className="text-sm font-semibold">{freeDeals} free {freeDeals === 1 ? 'deal' : 'deals'} available</p>
-              <Busy onClick={playFreeDeal} loading={controlsLoading} className="btn-ghost !border-violet/50">Play a free deal</Busy>
+              <Busy onClick={playFreeDeal} loading={busy || wheelSpinning} disabled={controlsLocked} className="btn-ghost !border-violet/50">Play a free deal</Busy>
             </div>}
           </div>
         </div>
@@ -331,7 +366,7 @@ export default function SuperAce({ game }: { game: GameInfo }) {
           </Collapsible>
         </div>
       </div>
-      <RoundResultOverlay round={round} open={resultOpen} spinning={wheelSpinning} rotation={wheelRotation} multipliers={multipliers} onClose={() => setResultOpen(false)} />
+      <RoundResultOverlay round={round} open={resultOpen} phase={winPhase} rotation={wheelRotation} multipliers={multipliers} onClose={() => setResultOpen(false)} />
     </div>
   );
 }
