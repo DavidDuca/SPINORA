@@ -5,7 +5,7 @@ import { api, toApiError } from '../../services/api';
 import { getSocket } from '../../services/socket';
 import { useWallet } from '../../context/WalletContext';
 import { uid, useSound } from '../../utils/sound';
-import { BetPanel, checkBet, Collapsible, GameHeader, HistoryPanel, useGameHistory } from './shared';
+import { BetPanel, checkBet, Collapsible, GameHeader, HistoryPanel, useGameHistory, useSessionWinnings } from './shared';
 import type { GameInfo } from '../../types';
 
 const HEX: Record<string, string> = { red: '#ff5c7a', blue: '#6aa8ff', green: '#3ddc97', yellow: '#ffc247', pink: '#ff8fd1', white: '#f2f0ff' };
@@ -17,12 +17,14 @@ interface Round { roundNumber: number; status: string; closesAt: string; serverN
 interface Recent { roundNumber: number; result: string[] }
 
 export default function ColorGame({ game }: { game: GameInfo }) {
-  const { balance, setBalance } = useWallet(); const sound = useSound(); const hist = useGameHistory(game.id);
+  const { balance, setBalance } = useWallet(); const sound = useSound(true); const hist = useGameHistory(game.id);
+  const { winnings, addWinnings } = useSessionWinnings();
   const [round, setRound] = useState<Round | null>(null); const [offset, setOffset] = useState(0); const [left, setLeft] = useState(0);
   const [recent, setRecent] = useState<Recent[]>([]); const [last, setLast] = useState<Recent | null>(null); const [summary, setSummary] = useState('');
   const [color, setColor] = useState(''); const [bet, setBet] = useState('1.00'); const [betErr, setBetErr] = useState(''); const [err, setErr] = useState('');
   const [confirm, setConfirm] = useState(false); const [busy, setBusy] = useState(false); const [mine, setMine] = useState<{ color: string; bet: number }[]>([]);
   const roundNo = useRef(0);
+  const countedRounds = useRef(new Set<number>());
 
   const applyRound = useCallback((r: Round | null) => { if (!r) { setRound(null); return; } setOffset(r.serverNow - Date.now()); setRound(r); roundNo.current = r.roundNumber; }, []);
   useEffect(() => {
@@ -35,8 +37,15 @@ export default function ColorGame({ game }: { game: GameInfo }) {
       setRound((r) => (r && r.roundNumber === p.roundNumber ? { ...r, status: 'closed' } : r)); setLast({ roundNumber: p.roundNumber, result: p.result }); setRecent(p.recent); sound.beep(330, 120, 'triangle');
       window.setTimeout(async () => { // settle summary from the server's own records
         try { const h = (await api.get('/games/history?gameId=color-game&limit=30')).data.data as any[]; const rs = h.filter((x) => x.outcome?.roundNumber === p.roundNumber && x.status === 'completed');
-          if (rs.length) { const stake = rs.reduce((a, x) => a + x.bet, 0), back = rs.reduce((a, x) => a + x.payout, 0); setSummary(back > 0 ? `Round ${p.roundNumber}: you bet ${(stake / 100).toFixed(2)} and got back ${(back / 100).toFixed(2)}.` : `Round ${p.roundNumber}: no matches on your bets.`); if (back > 0) sound.win(); }
-          hist.reload(); } catch { /* summary is optional */ } }, 900);
+          if (rs.length) {
+            const stake = rs.reduce((a, x) => a + x.bet, 0), back = rs.reduce((a, x) => a + x.payout, 0);
+            setSummary(back > 0 ? `Round ${p.roundNumber}: you bet ${(stake / 100).toFixed(2)} and got back ${(back / 100).toFixed(2)}.` : `Round ${p.roundNumber}: no matches on your bets.`);
+            if (!countedRounds.current.has(p.roundNumber)) {
+              countedRounds.current.add(p.roundNumber);
+              if (back > 0) { addWinnings(back); sound.win(); } else sound.lose();
+            }
+          }
+          hist.reload(); } catch (x) { setErr(toApiError(x).message); } }, 900);
     };
     s.on('color:round', onRound); s.on('color:state', onState); s.on('color:result', onResult);
     return () => { alive = false; s.off('color:round', onRound); s.off('color:state', onState); s.off('color:result', onResult); };
@@ -50,6 +59,7 @@ export default function ColorGame({ game }: { game: GameInfo }) {
   const open = !!round && round.status === 'betting' && left > 0;
   const pick = () => { const e = !color ? 'Choose a colour first' : checkBet(game, bet, balance); setBetErr(e); if (!e) setConfirm(true); };
   const place = async () => {
+    sound.activate();
     setBusy(true); setErr('');
     try {
       const r = (await api.post(`/games/${game.id}/play`, { bet: Number(bet), color }, { headers: { 'Idempotency-Key': uid() } })).data.data;
@@ -59,7 +69,7 @@ export default function ColorGame({ game }: { game: GameInfo }) {
   const colors = round?.colors ?? game.config.colors;
   return (
     <div>
-      <GameHeader game={game} sound={sound} />
+      <GameHeader game={game} sound={sound} sessionWinnings={winnings} />
       <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
         <div className="space-y-4">
           <div className="card p-5 sm:p-6">

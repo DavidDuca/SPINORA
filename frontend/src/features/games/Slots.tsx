@@ -4,7 +4,7 @@ import { Money } from '../../components/Money';
 import { api, toApiError } from '../../services/api';
 import { useWallet } from '../../context/WalletContext';
 import { prefersReducedMotion, uid, useSound } from '../../utils/sound';
-import { BetPanel, checkBet, Collapsible, GameHeader, HistoryPanel, useGameHistory } from './shared';
+import { BetPanel, checkBet, Collapsible, GameHeader, HistoryPanel, useGameHistory, useSessionWinnings } from './shared';
 import { SlotSymbol, SYMBOLS, SYMBOL_NAMES } from './SlotSymbols';
 import type { GameInfo } from '../../types';
 
@@ -12,7 +12,8 @@ const START: string[][] = [['crown', 'moon', 'lantern'], ['gem', 'comet', 'orbit
 const rand = () => SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)]; // cosmetic only: the result always comes from the server
 
 export default function Slots({ game }: { game: GameInfo }) {
-  const { balance, setBalance, holdUpdates } = useWallet(); const sound = useSound(); const hist = useGameHistory(game.id);
+  const { balance, setBalance, holdUpdates } = useWallet(); const sound = useSound(true); const hist = useGameHistory(game.id);
+  const { winnings, addWinnings } = useSessionWinnings();
   const [bet, setBet] = useState('1.00'); const [err, setErr] = useState(''); const [betErr, setBetErr] = useState('');
   const [grid, setGrid] = useState<string[][]>(START); const [spinning, setSpinning] = useState<boolean[]>([false, false, false, false, false]);
   const [result, setResult] = useState<any>(null); const [busy, setBusy] = useState(false); const [flash, setFlash] = useState<string[][]>(START);
@@ -33,6 +34,7 @@ export default function Slots({ game }: { game: GameInfo }) {
 
   const spin = async () => {
     const e = checkBet(game, bet, balance); setBetErr(e); setErr(''); if (e) return;
+    sound.activate();
     setBusy(true); setResult(null); holdUpdates(3200); setSpinning([true, true, true, true, true]);
     try {
       const r = (await api.post(`/games/${game.id}/play`, { bet: Number(bet) }, { headers: { 'Idempotency-Key': uid() } })).data.data;
@@ -40,7 +42,10 @@ export default function Slots({ game }: { game: GameInfo }) {
       sound.beep(220, 60, 'square');
       g.forEach((col, i) => timers.current.push(window.setTimeout(() => {
         setFlash((f) => f.map((c, k) => (k === i ? col : c))); setSpinning((s) => s.map((v, k) => (k === i ? false : v))); sound.beep(300 + i * 60, 70, 'triangle');
-        if (i === 4) { setGrid(g); setResult(r.session); setBalance(r.balance); setBusy(false); hist.reload(); if (r.session.payout > 0) sound.win(); }
+        if (i === 4) {
+          setGrid(g); setResult(r.session); setBalance(r.balance); setBusy(false); hist.reload();
+          if (r.session.payout > 0) { addWinnings(r.session.payout); sound.win(); } else sound.lose();
+        }
       }, quick ? 0 : 500 + i * 330)));
     } catch (x) {
       timers.current.forEach(clearTimeout); setSpinning([false, false, false, false, false]); setBusy(false); setErr(toApiError(x).message); holdUpdates(0);
@@ -50,7 +55,7 @@ export default function Slots({ game }: { game: GameInfo }) {
   const won = result?.payout > 0;
   return (
     <div>
-      <GameHeader game={game} sound={sound} />
+      <GameHeader game={game} sound={sound} sessionWinnings={winnings} />
       <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
         <div className="space-y-4">
           <div className="card overflow-hidden p-3 sm:p-5">

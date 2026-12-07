@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Crown, Sparkles, X } from 'lucide-react';
+import { Crown, Play, Sparkles, X } from 'lucide-react';
 import { Busy, ErrorNote } from '../../components/ui';
 import { Money } from '../../components/Money';
 import { api, toApiError } from '../../services/api';
 import { useWallet } from '../../context/WalletContext';
 import { prefersReducedMotion, uid, useSound } from '../../utils/sound';
-import { BetPanel, checkBet, Collapsible, GameHeader, HistoryPanel, useGameHistory } from './shared';
+import { BetPanel, checkBet, Collapsible, GameHeader, HistoryPanel, useGameHistory, useSessionWinnings } from './shared';
 import type { GameInfo } from '../../types';
 
 interface C { rank: string; suit: string }
@@ -159,6 +159,7 @@ const Hand = ({ title, cards, shown, base, note }: { title: string; cards?: C[];
 
 export default function SuperAce({ game }: { game: GameInfo }) {
   const { balance, setBalance, holdUpdates } = useWallet(); const sound = useSound(true); const hist = useGameHistory(game.id);
+  const { winnings, addWinnings } = useSessionWinnings();
   const [bet, setBet] = useState('1.00'); const [err, setErr] = useState(''); const [betErr, setBetErr] = useState('');
   const [round, setRound] = useState<AceRound | null>(null); const [shown, setShown] = useState(0); const [busy, setBusy] = useState(false);
   const [freeDeals, setFreeDeals] = useState(0); const [wheelRotation, setWheelRotation] = useState(0); const [wheelSpinning, setWheelSpinning] = useState(false);
@@ -205,12 +206,15 @@ export default function SuperAce({ game }: { game: GameInfo }) {
     if (typeof slot !== 'number' || !Number.isInteger(slot) || slot < 0 || slot >= multipliers.length) {
       setWheelSpinning(false);
       setResultOpen(true);
+      addWinnings(round.payout);
+      winSound.current(0.1);
       return;
     }
     if (prefersReducedMotion()) {
       setWheelRotation((rotation) => wheelTarget(rotation, slot));
       setWheelSpinning(false);
       setResultOpen(true);
+      addWinnings(round.payout);
       winSound.current(0.1);
       return;
     }
@@ -219,13 +223,19 @@ export default function SuperAce({ game }: { game: GameInfo }) {
     wheelFrame.current = window.requestAnimationFrame(() => setWheelRotation((rotation) => wheelTarget(rotation, slot)));
     wheelTimer.current = window.setTimeout(() => {
       setWheelSpinning(false);
+      addWinnings(round.payout);
       winSound.current(0.1);
     }, 4600);
     return () => {
       if (wheelFrame.current !== undefined) window.cancelAnimationFrame(wheelFrame.current);
       if (wheelTimer.current !== undefined) window.clearTimeout(wheelTimer.current);
     };
-  }, [round?.id, shown, multipliers.length]);
+  }, [round?.id, shown, multipliers.length, addWinnings]);
+
+  useEffect(() => {
+    if (!wheelSpinning || !sound.on) return;
+    return sound.wheelSpin(4600);
+  }, [wheelSpinning, sound.on, sound.wheelSpin]);
 
   useEffect(() => {
     if (!wheelSpinning) return;
@@ -247,7 +257,8 @@ export default function SuperAce({ game }: { game: GameInfo }) {
       setBalance(newBalance); setBusy(false); hist.reload();
       if (session.outcome.result !== 'win') {
         setResultOpen(true);
-        sound.beep(session.outcome.result === 'lose' ? 190 : 440, 240, 'triangle', 0.075);
+        if (session.outcome.result === 'lose') sound.lose();
+        else sound.beep(440, 240, 'triangle', 0.075);
       }
       void refreshState();
     };
@@ -264,6 +275,7 @@ export default function SuperAce({ game }: { game: GameInfo }) {
 
   const deal = async () => {
     const e = checkBet(game, bet, balance); setBetErr(e); setErr(''); if (e) return;
+    sound.activate();
     setBusy(true); setResultOpen(false); setRound(null); setShown(0); setWheelRotation(0);
     try {
       const r = (await api.post(`/games/${game.id}/play`, { bet: Number(bet) }, { headers: { 'Idempotency-Key': uid() } })).data.data;
@@ -272,6 +284,7 @@ export default function SuperAce({ game }: { game: GameInfo }) {
   };
 
   const playFreeDeal = async () => {
+    sound.activate();
     setBusy(true); setResultOpen(false); setRound(null); setShown(0); setWheelRotation(0); setErr('');
     try {
       const r = (await api.post('/games/super-ace/free-play', {}, { headers: { 'Idempotency-Key': uid() } })).data.data;
@@ -283,7 +296,7 @@ export default function SuperAce({ game }: { game: GameInfo }) {
   const controlsLoading = busy || wheelSpinning;
   return (
     <div>
-      <GameHeader game={game} sound={sound} />
+      <GameHeader game={game} sound={sound} sessionWinnings={winnings} />
       <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
         <div className="space-y-4">
           <div className="card space-y-5 bg-gradient-to-b from-violet-soft/60 to-panel/90 p-4 sm:space-y-6 sm:p-8">
@@ -293,10 +306,12 @@ export default function SuperAce({ game }: { game: GameInfo }) {
             </div>
             <Hand title="You" cards={o?.playerHand} shown={shown} base={0} note={cardsRevealed ? o?.playerRank : undefined} />
           </div>
-          <div className="card hidden space-y-4 p-4 sm:p-5 md:sticky md:bottom-4 md:z-20 md:block md:shadow-xl">
-            <div className="grid items-end gap-4 sm:grid-cols-[1fr_auto]">
+          <div className="card space-y-4 p-4 sm:p-5">
+            <div className="grid items-end gap-4 sm:grid-cols-[minmax(0,1fr)_auto]">
               <BetPanel game={game} value={bet} onChange={(v) => { setBet(v); setBetErr(''); }} disabled={busy || wheelSpinning} error={betErr} />
-              <Busy onClick={deal} loading={controlsLoading} className="btn-coral !min-h-[56px] w-full px-10 text-lg sm:w-auto">Deal</Busy>
+              <Busy onClick={deal} loading={controlsLoading} className="btn-coral !min-h-[68px] w-full gap-3 px-10 text-xl font-extrabold shadow-lg shadow-coral/20 transition duration-200 hover:-translate-y-0.5 hover:shadow-xl active:translate-y-0 sm:w-auto">
+                {!controlsLoading && <Play size={22} fill="currentColor" />}Deal
+              </Busy>
             </div>
             {freeDeals > 0 && <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-violet/40 bg-violet-soft p-3">
               <p className="text-sm font-semibold">{freeDeals} free {freeDeals === 1 ? 'deal' : 'deals'} available</p>
@@ -309,24 +324,11 @@ export default function SuperAce({ game }: { game: GameInfo }) {
           <Collapsible title="Rules and payouts" defaultOpen>
             <p className="text-muted">{game.config.rules}</p>
             <ul className="mt-3 space-y-1">
-              <li>Every win spins the wheel. Four slots return <strong>1×</strong> your bet; the others return <strong>2×, 3×, 5×</strong> or <strong>10×</strong>, including your stake.</li>
+              <li>Every win spins the wheel. Three slots return <strong>1×</strong> your bet, two return <strong>2×</strong>, and the others return <strong>3×, 5×</strong> or <strong>10×</strong>, including your stake.</li>
               <li>Push returns <strong>{game.config.pushReturn}×</strong> your bet.</li></ul>
             <p className="mt-3">Winning a paid hand with a straight or better, or at least two aces, earns one free deal. Free deals can win on the same wheel but cannot earn more free deals.</p>
             <p className="mt-3 text-xs text-muted">Cards and the wheel result are selected by the server. The wheel spins automatically after every win.</p>
           </Collapsible>
-        </div>
-      </div>
-      <div className="h-32 md:hidden" aria-hidden="true" />
-      <div className="fixed inset-x-0 z-40 border-t border-line bg-ink/95 px-3 py-2 shadow-[0_-8px_24px_rgba(0,0,0,0.35)] backdrop-blur md:hidden"
-        style={{ bottom: 'calc(56px + env(safe-area-inset-bottom))' }}>
-        <div className="mx-auto max-w-6xl">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
-            <BetPanel inputId="super-ace-mobile-bet" compact game={game} value={bet} onChange={(v) => { setBet(v); setBetErr(''); }} disabled={controlsLoading} error={betErr} />
-            <Busy onClick={deal} loading={controlsLoading} className="btn-coral !min-h-[50px] !px-4">Deal</Busy>
-          </div>
-          {freeDeals > 0 && <Busy onClick={playFreeDeal} loading={controlsLoading} className="btn-ghost mt-1.5 !min-h-[34px] w-full !px-2 text-xs !border-violet/50">
-            Play a free deal · {freeDeals} available
-          </Busy>}
         </div>
       </div>
       <RoundResultOverlay round={round} open={resultOpen} spinning={wheelSpinning} rotation={wheelRotation} multipliers={multipliers} onClose={() => setResultOpen(false)} />

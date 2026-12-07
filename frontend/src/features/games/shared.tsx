@@ -1,4 +1,4 @@
-import { ReactNode, useState } from 'react';
+import { ReactNode, useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronLeft, Volume2, VolumeX } from 'lucide-react';
 import { Badge, Empty, Spinner } from '../../components/ui';
@@ -8,7 +8,7 @@ import { useWallet } from '../../context/WalletContext';
 import { fmtDate } from '../../utils/format';
 import type { GameInfo, GameSessionView } from '../../types';
 
-export function GameHeader({ game, sound }: { game: GameInfo; sound?: { on: boolean; toggle: () => void } }) {
+export function GameHeader({ game, sound, sessionWinnings }: { game: GameInfo; sound?: { on: boolean; toggle: () => void }; sessionWinnings: number }) {
   const { balance } = useWallet();
   return (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -16,28 +16,37 @@ export function GameHeader({ game, sound }: { game: GameInfo; sound?: { on: bool
         <div><h1 className="text-2xl font-bold sm:text-3xl">{game.name}</h1><p className="text-sm text-muted">Account wallet</p></div></div>
       <div className="flex items-center gap-2">
         {sound && <button onClick={sound.toggle} aria-pressed={sound.on} aria-label={sound.on ? 'Turn sound off' : 'Turn sound on'} className="btn-ghost !min-h-[44px] !px-3">{sound.on ? <Volume2 size={18} /> : <VolumeX size={18} />}</button>}
+        <div className="rounded-xl border border-amber/40 bg-amber/10 px-3 py-2 text-right" aria-label="Winnings in this game session">
+          <p className="text-xs text-muted">Session won</p><p className="font-bold text-amber" aria-live="polite"><Money minor={sessionWinnings} /></p>
+        </div>
         <div className="rounded-xl border border-line bg-panel px-4 py-2 text-right"><p className="text-xs text-muted">Balance</p><p className="font-bold" aria-live="polite">{balance === null ? '—' : <Money minor={balance} />}</p></div>
       </div>
     </div>
   );
 }
-
-export function BetPanel({ game, value, onChange, disabled, error, compact = false, inputId = 'bet' }: { game: GameInfo; value: string; onChange: (v: string) => void; disabled?: boolean; error?: string; compact?: boolean; inputId?: string }) {
+export function useSessionWinnings() {
+  const [winnings, setWinnings] = useState(0);
+  const addWinnings = useCallback((payout: number) => {
+    if (payout > 0) setWinnings((current) => current + payout);
+  }, []);
+  return { winnings, addWinnings };
+}
+export function BetPanel({ game, value, onChange, disabled, error }: { game: GameInfo; value: string; onChange: (v: string) => void; disabled?: boolean; error?: string }) {
   const { balance } = useWallet();
   const clamp = (minor: number) => Math.min(game.maxBet, Math.max(game.minBet, minor));
   const set = (minor: number) => onChange((clamp(Math.round(minor)) / 100).toFixed(2));
   const cur = Math.round((Number(value) || 0) * 100);
   return (
     <div>
-      <label htmlFor={inputId} className={compact ? 'mb-1 block text-xs font-medium text-muted' : 'label'}>Bet (credits)</label>
+      <label htmlFor="bet" className="label">Bet (credits)</label>
       <div className="flex gap-2">
-        <input id={inputId} inputMode="decimal" className={`input font-semibold ${compact ? '!min-h-[40px] px-3 text-base' : 'text-lg'}`} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} aria-invalid={!!error} aria-describedby={error ? `${inputId}-d` : undefined} />
+        <input id="bet" inputMode="decimal" className="input text-lg font-semibold" value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)} aria-invalid={!!error} aria-describedby="bet-d" />
       </div>
-      <div className={`${compact ? 'mt-1.5 gap-1' : 'mt-2 gap-2'} grid grid-cols-4`}>
+      <div className="mt-2 grid grid-cols-4 gap-2">
         {[['Min', () => set(game.minBet)], ['½', () => set(cur / 2)], ['2×', () => set(cur * 2)], ['Max', () => set(Math.min(game.maxBet, balance ?? game.maxBet))]].map(([l, f]: any) => (
-          <button key={l} type="button" disabled={disabled} onClick={f} className={`btn-ghost ${compact ? '!min-h-[32px] !px-1 text-xs' : '!min-h-[44px] !px-2 text-sm'}`}>{l}</button>))}
+          <button key={l} type="button" disabled={disabled} onClick={f} className="btn-ghost !min-h-[44px] !px-2 text-sm">{l}</button>))}
       </div>
-      {error ? <p id={`${inputId}-d`} className="mt-1 text-xs text-coral" role="alert">{error}</p> : !compact && <p className="mt-1.5 text-sm text-muted">Limits: <Money minor={game.minBet} /> to <Money minor={game.maxBet} /></p>}
+      <p id="bet-d" className={`mt-1.5 text-sm ${error ? 'text-coral' : 'text-muted'}`} role={error ? 'alert' : undefined}>{error || <>Limits: <Money minor={game.minBet} /> to <Money minor={game.maxBet} /></>}</p>
     </div>
   );
 }
