@@ -8,6 +8,7 @@ import { User } from '../models/User';
 import { Wallet } from '../models/Wallet';
 import { WalletTransaction } from '../models/WalletTransaction';
 import { DepositRequest } from '../models/DepositRequest';
+import { WithdrawalRequest } from '../models/WithdrawalRequest';
 import { GameSession } from '../models/GameSession';
 import { GameRound } from '../models/GameRound';
 import { AdminAuditLog } from '../models/AdminAuditLog';
@@ -25,9 +26,10 @@ import { userUpdateSchema, adjustmentSchema, announcementSchema, gameUpdateSchem
 const oid = (id: string) => { if (!mongoose.isValidObjectId(id)) throw new AppError(404, 'Not found'); return id; };
 
 export const dashboard = asyncH(async (_req, res) => {
-  const [players, suspended, pendingDeposits, money, recentTx, recentSessions, byGame] = await Promise.all([
+  const [players, suspended, pendingDeposits, pendingWithdrawals, money, recentTx, recentSessions, byGame] = await Promise.all([
     User.countDocuments({ role: 'player' }), User.countDocuments({ role: 'player', status: 'suspended' }),
     DepositRequest.countDocuments({ status: { $in: ['Pending', 'Under Review'] } }),
+    WithdrawalRequest.countDocuments({ status: { $in: ['Pending', 'Under Review'] } }),
     WalletTransaction.aggregate([{ $group: { _id: '$type', total: { $sum: '$amount' }, count: { $sum: 1 } } }]),
     WalletTransaction.find().sort({ createdAt: -1 }).limit(8).populate('userId', 'username'),
     GameSession.find().sort({ createdAt: -1 }).limit(8).populate('userId', 'username'),
@@ -35,7 +37,7 @@ export const dashboard = asyncH(async (_req, res) => {
   ]);
   const sum = (t: string) => money.find((m) => m._id === t)?.total ?? 0;
   const circ = await Wallet.aggregate([{ $group: { _id: null, total: { $sum: '$balance' } } }]);
-  ok(res, { players, suspended, pendingDeposits, creditsInWallets: circ[0]?.total ?? 0,
+  ok(res, { players, suspended, pendingDeposits, pendingWithdrawals, creditsInWallets: circ[0]?.total ?? 0,
     activity: { wagered: -sum('game_debit'), paidOut: sum('game_credit'), depositsCredited: sum('deposit_credit'), adjustments: sum('admin_adjustment'), initialAllocated: sum('initial_allocation') },
     byGame, recentTransactions: recentTx, recentSessions });
 });

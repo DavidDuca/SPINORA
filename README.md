@@ -14,11 +14,12 @@ A full-stack licensed gaming platform: three original games, one central wallet 
 Other docs: [docs/GAME_RULES.md](docs/GAME_RULES.md) (rules, payouts, return-to-player) and [docs/HANDOVER.md](docs/HANDOVER.md) (test results, limitations, approvals needed).
 
 ## What is in the box
-- **Players:** register (18+, terms), log in/out, remember me, forgot/reset password, profile, change password, wallet and ledger, deposit requests with receipt upload, notifications (live over Socket.IO), game history.
+- **Players:** register (18+, terms), log in/out, remember me, forgot/reset password, profile, change password, wallet and ledger, deposit requests with receipt upload, withdrawal requests with account details and status notifications, notifications (live over Socket.IO), game history.
 - **Games (server-side, CSPRNG):** Color Game (shared timed rounds), Super Ace (original three-card showdown), Scatter Slots (5 reels, 10 lines). Clients can only send a bet (and a colour); any other field is rejected.
 - **Wallet:** integer minor units (1 credit = 100), append-only ledger with before/after balance, atomic debit/credit, idempotency keys, never negative.
 - **Deposits:** pending → under review → approved/rejected/cancelled. Approval credits the wallet exactly once, audit-logged. Duplicate references blocked after normalization. Receipts in private storage, served only through authenticated endpoints.
-- **Admin:** overview, players (suspend, verification review), deposit verification, wallet ledger and adjustments (reason required), game settings and sessions, reports with CSV export, read-only audit log, QRPH settings, announcements. One administrator, created by a seed script (no public admin signup).
+- **Withdrawals:** requests reserve available wallet balance; cancellation or rejection returns it. Admin decisions are audited and notify players. This prototype records approvals only and does not transfer money; approved payouts must be handled separately by the operator.
+- **Admin:** overview, players (suspend, verification review), deposit and withdrawal review, wallet ledger and adjustments (reason required), game settings and sessions, reports with CSV export, read-only audit log, QRPH settings, announcements. One administrator, created by a seed script (no public admin signup).
 
 ## Repository layout
 ```

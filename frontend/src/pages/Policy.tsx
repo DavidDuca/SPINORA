@@ -6,9 +6,10 @@ const DOCS: Record<string, { title: string; body: string[] }> = {
     'You must be at least 18 years old to register. You are responsible for keeping your login details private.',
     'Game results are generated on the server. Results and balances shown in your browser are display copies and cannot be changed by you or by administrators for individual players.',
     'A deposit request is a request for review. It is not a payment confirmation and is not credited until an administrator has approved it.',
+    'Withdrawal requests include the payout provider and account details you submit. The requested balance is reserved while pending. This prototype records administrator decisions but does not transfer funds.',
     'We may suspend accounts that break these terms or the law.'] },
   privacy: { title: 'Privacy policy', body: [
-    'We collect the details you give when you register (name, username, email, mobile number, date of birth) and the activity on your account (wallet entries, deposit requests, game sessions).',
+    'We collect the details you give when you register (name, username, email, mobile number, date of birth) and the activity on your account (wallet entries, deposit and withdrawal requests, game sessions). Withdrawal payout details are visible to administrators for request review.',
     'Receipt screenshots you upload are stored privately. Only you and platform administrators can open them.',
     'Passwords are stored as one-way hashes. We do not sell your information.',
     'Contact the operator to ask for a copy of your data or to correct it.'] },

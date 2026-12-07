@@ -9,6 +9,7 @@ Version: licensed production handover. This document describes what exists, how 
 - Three original games on server-side RNG: **Color Game** (shared timed rounds, live over Socket.IO), **Super Ace** (original three-card showdown), **Scatter Slots** (5 reels, 10 paylines, paytable, sound toggle, spin history).
 - Central wallet: integer minor units, append-only ledger (previous/new balance, reference, description), atomic debit/credit, idempotency keys, never negative.
 - QRPH deposit requests: amount, reference, mobile, date, time, optional receipt, duplicate-reference detection, status tracking, cancel while pending. Submitting does not credit the wallet until approval.
+- Withdrawal requests: payout provider, account holder and account number; the requested amount is reserved immediately, and returned if the player cancels while pending or an administrator rejects. Admin decisions are audited and notified to the player. Approval is only recorded in this prototype; no payment is sent.
 
 **Administrator platform** (single admin, created by a seed script)
 - Overview, player management (search, suspend/reactivate, verification review with reviewer and timestamp), deposit verification (filters, receipt viewer, history, under-review/approve/reject with confirmation and required rejection reason, exactly-once crediting), wallet ledger and adjustments (reason required, idempotent, never negative), game settings and sessions, reports with CSV export, read-only audit log, QRPH settings and starting credits, announcements.

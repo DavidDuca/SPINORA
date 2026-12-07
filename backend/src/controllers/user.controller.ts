@@ -28,7 +28,7 @@ export const changePassword = asyncH(async (req, res) => {
 });
 export const wallet = asyncH(async (req, res) => {
   const w = await Wallet.findOne({ userId: req.user._id });
-  ok(res, { balance: w?.balance ?? 0, available: w?.balance ?? 0, currency: 'ACCOUNT_BALANCE', withdrawable: false });
+  ok(res, { balance: w?.balance ?? 0, available: w?.balance ?? 0, currency: 'ACCOUNT_BALANCE', withdrawable: false, withdrawalRequestsEnabled: true });
 });
 export const transactions = asyncH(async (req, res) => {
   const { page, limit } = paging(req.query);

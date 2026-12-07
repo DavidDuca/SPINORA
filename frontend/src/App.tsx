@@ -13,10 +13,12 @@ import Wallet from './pages/Wallet';
 import Profile from './pages/Profile';
 import Notifications from './pages/Notifications';
 import Deposit from './features/deposits/Deposit';
+import Withdrawal from './features/withdrawals/Withdrawal';
 const AdminLayout = lazy(() => import('./features/admin/AdminLayout'));
 const Overview = lazy(() => import('./features/admin/Overview'));
 const AdminPlayers = lazy(() => import('./features/admin/Players'));
 const AdminDeposits = lazy(() => import('./features/admin/Deposits'));
+const AdminWithdrawals = lazy(() => import('./features/admin/Withdrawals'));
 const AdminWallet = lazy(() => import('./features/admin/Wallet'));
 const AdminGames = lazy(() => import('./features/admin/Games'));
 const Reports = lazy(() => import('./features/admin/Reports'));
@@ -45,13 +47,13 @@ export default function App() {
         <Route element={<PlayerLayout />}>
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="games" element={<Lobby />} /><Route path="games/:gameId" element={<GamePage />} />
-          <Route path="wallet" element={<Wallet />} /><Route path="deposit" element={<Deposit />} />
+          <Route path="wallet" element={<Wallet />} /><Route path="deposit" element={<Deposit />} /><Route path="withdraw" element={<Withdrawal />} />
           <Route path="profile" element={<Profile />} /><Route path="notifications" element={<Notifications />} />
         </Route>
       </Route>
       <Route element={<RequireAdmin />}>
         <Route path="admin" element={<AdminLayout />}>
-          <Route index element={<Overview />} /><Route path="players" element={<AdminPlayers />} /><Route path="deposits" element={<AdminDeposits />} />
+          <Route index element={<Overview />} /><Route path="players" element={<AdminPlayers />} /><Route path="deposits" element={<AdminDeposits />} /><Route path="withdrawals" element={<AdminWithdrawals />} />
           <Route path="wallet" element={<AdminWallet />} /><Route path="games" element={<AdminGames />} /><Route path="reports" element={<Reports />} />
           <Route path="audit" element={<Audit />} /><Route path="settings" element={<AdminSettings />} /><Route path="*" element={<Navigate to="/admin" replace />} />
         </Route>

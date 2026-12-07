@@ -4,6 +4,7 @@ import auth from './auth.routes';
 import { authenticate, requireRole } from '../middleware/auth';
 import { imageUpload } from '../middleware/upload';
 import * as dep from '../controllers/deposit.controller';
+import * as withdrawal from '../controllers/withdrawal.controller';
 import * as user from '../controllers/user.controller';
 import * as game from '../controllers/game.controller';
 import * as adm from '../controllers/admin.controller';
@@ -15,6 +16,8 @@ api.use('/auth', auth);
 
 const depositLimiter = process.env.NODE_ENV === 'test' ? (_q: any, _r: any, n: any) => n()
   : rateLimit({ windowMs: 60 * 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false });
+const withdrawalLimiter = process.env.NODE_ENV === 'test' ? (_q: any, _r: any, n: any) => n()
+  : rateLimit({ windowMs: 60 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false });
 
 api.get('/users/dashboard', authenticate, user.dashboard);
 api.get('/users/profile', authenticate, user.getProfile);
@@ -32,6 +35,9 @@ api.get('/deposits', authenticate, dep.list);
 api.get('/deposits/:id', authenticate, dep.get);
 api.get('/deposits/:id/receipt', authenticate, dep.receipt);
 api.post('/deposits/:id/cancel', authenticate, dep.cancel);
+api.post('/withdrawals', authenticate, withdrawalLimiter, withdrawal.create);
+api.get('/withdrawals', authenticate, withdrawal.list);
+api.post('/withdrawals/:id/cancel', authenticate, withdrawal.cancel);
 
 const playLimiter = process.env.NODE_ENV === 'test' ? (_q: any, _r: any, n: any) => n()
   : rateLimit({ windowMs: 60 * 1000, limit: 120, standardHeaders: true, legacyHeaders: false });
@@ -47,6 +53,9 @@ admin.get('/deposits', dep.adminList);
 admin.get('/deposits/:id', dep.adminGet);
 admin.get('/deposits/:id/receipt', dep.adminReceipt);
 admin.patch('/deposits/:id/status', dep.adminStatus);
+admin.get('/withdrawals', withdrawal.adminList);
+admin.get('/withdrawals/:id', withdrawal.adminGet);
+admin.patch('/withdrawals/:id/status', withdrawal.adminStatus);
 admin.get('/dashboard', adm.dashboard);
 admin.get('/users', adm.listUsers); admin.get('/users/:id', adm.getUser); admin.patch('/users/:id', adm.updateUser);
 admin.get('/wallet/transactions', adm.walletTransactions); admin.post('/wallet/adjustments', adm.adjust);

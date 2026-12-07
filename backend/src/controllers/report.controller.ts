@@ -4,6 +4,7 @@ import { AppError } from '../utils/errors';
 import { dateRange, toCsv } from '../utils/paging';
 import { User } from '../models/User';
 import { DepositRequest } from '../models/DepositRequest';
+import { WithdrawalRequest } from '../models/WithdrawalRequest';
 import { WalletTransaction } from '../models/WalletTransaction';
 import { GameSession } from '../models/GameSession';
 import { AdminAuditLog } from '../models/AdminAuditLog';
@@ -17,6 +18,8 @@ const DEFS: Record<string, Def> = {
     summary: async (f) => ({ total: await User.countDocuments(f), active: await User.countDocuments({ ...f, status: 'active' }), suspended: await User.countDocuments({ ...f, status: 'suspended' }), verified: await User.countDocuments({ ...f, verificationStatus: 'verified' }) }) },
   deposits: { model: DepositRequest, filter: (q) => ({ ...dateRange(q), ...(q.status ? { status: q.status } : {}) }), populate: 'userId', map: (d) => ({ requestId: d.depositRequestId, player: d.userId?.username, amount: money(d.requestedAmount), reference: d.referenceNumber, status: d.status, submittedAt: d.createdAt, reviewedAt: d.reviewedAt, remarks: d.adminRemarks }),
     summary: async (f) => { const a = await DepositRequest.aggregate([{ $match: f }, { $group: { _id: '$status', count: { $sum: 1 }, amount: { $sum: '$requestedAmount' } } }]); return Object.fromEntries(a.map((x) => [x._id, { count: x.count, amount: money(x.amount) }])); } },
+  withdrawals: { model: WithdrawalRequest, filter: (q) => ({ ...dateRange(q), ...(q.status ? { status: q.status } : {}) }), populate: 'userId', map: (w) => ({ requestId: w.withdrawalRequestId, player: w.userId?.username, amount: money(w.requestedAmount), paymentProvider: w.paymentProvider, status: w.status, submittedAt: w.createdAt, reviewedAt: w.reviewedAt, remarks: w.adminRemarks }),
+    summary: async (f) => { const a = await WithdrawalRequest.aggregate([{ $match: f }, { $group: { _id: '$status', count: { $sum: 1 }, amount: { $sum: '$requestedAmount' } } }]); return Object.fromEntries(a.map((x) => [x._id, { count: x.count, amount: money(x.amount) }])); } },
   wallet: { model: WalletTransaction, filter: (q) => ({ ...dateRange(q), ...(q.type ? { type: q.type } : {}) }), populate: 'userId', map: (t) => ({ transactionId: t.id, player: t.userId?.username, type: t.type, amount: money(t.amount), previousBalance: money(t.previousBalance), newBalance: money(t.newBalance), reference: t.referenceId, description: t.description, createdAt: t.createdAt }),
     summary: async (f) => { const a = await WalletTransaction.aggregate([{ $match: f }, { $group: { _id: '$type', count: { $sum: 1 }, net: { $sum: '$amount' } } }]); return Object.fromEntries(a.map((x) => [x._id, { count: x.count, net: money(x.net) }])); } },
   games: { model: GameSession, filter: (q) => ({ ...dateRange(q), ...(q.gameId ? { gameId: q.gameId } : {}) }), populate: 'userId', map: (s) => ({ sessionId: s.id, game: s.gameId, player: s.userId?.username, bet: money(s.bet), payout: money(s.payout), net: money(s.payout - s.bet), status: s.status, playedAt: s.createdAt }),

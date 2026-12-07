@@ -6,8 +6,9 @@ import { useApi } from '../../hooks/useApi';
 import { api, toApiError } from '../../services/api';
 import { fmtDate } from '../../utils/format';
 import { GAME_NAMES, TX_LABELS } from '../../utils/labels';
-import type { Deposit, GameSessionView, Tx } from '../../types';
+import type { Deposit, GameSessionView, Tx, Withdrawal } from '../../types';
 import { useToast } from '../../context/ToastContext';
+import { useWallet } from '../../context/WalletContext';
 
 export function TransactionList({ pageSize = 15, filter = true }: { pageSize?: number; filter?: boolean }) {
   const [page, setPage] = useState(1); const [type, setType] = useState('');
@@ -38,6 +39,33 @@ export function DepositHistory({ reloadKey = 0 }: { reloadKey?: number }) {
           { key: 'st', header: 'Status', render: (d) => <Badge value={d.status} /> }, { key: 'rv', header: 'Reviewed', render: (d) => fmtDate(d.reviewedAt) },
           { key: 'm', header: 'Remarks', render: (d) => <span className="text-muted">{d.adminRemarks || '—'}</span> },
           { key: 'x', header: '', render: (d) => d.status === 'Pending' ? <button className="btn-ghost !min-h-[36px] !px-3 text-sm" onClick={() => cancel(d.id)}>Cancel</button> : null }]} />
+        <Pagination page={page} total={meta?.total ?? 0} limit={10} onPage={setPage} /></>)}
+    </div>
+  );
+}
+export function WithdrawalHistory({ reloadKey = 0 }: { reloadKey?: number }) {
+  const [page, setPage] = useState(1); const [n, setN] = useState(0); const [busy, setBusy] = useState<string | null>(null);
+  const toast = useToast(); const { refreshWallet } = useWallet();
+  const { data, meta, loading, error, reload } = useApi<Withdrawal[]>(`/withdrawals?page=${page}&limit=10`, [reloadKey, n]);
+  const cancel = async (id: string) => {
+    setBusy(id);
+    try {
+      await api.post(`/withdrawals/${id}/cancel`); toast('Withdrawal request cancelled; funds returned to your wallet', 'success');
+      setN((x) => x + 1); await refreshWallet(); reload();
+    } catch (e) { toast(toApiError(e).message, 'error'); } finally { setBusy(null); }
+  };
+  return (
+    <div className="card overflow-hidden">
+      {loading ? <Spinner /> : error ? <div className="p-4"><ErrorNote>{error}</ErrorNote></div> : !data?.length ? <Empty title="No withdrawal requests yet">Your requests and their review messages will appear here.</Empty> : (
+        <><DataTable rows={data} rowKey={(w) => w.id} cols={[
+          { key: 'id', header: 'Request ID', render: (w) => <span className="font-mono text-xs">{w.withdrawalRequestId}</span> },
+          { key: 'amount', header: 'Amount', render: (w) => <Money minor={w.requestedAmount} /> },
+          { key: 'destination', header: 'Destination', render: (w) => <span>{w.paymentProvider} · {w.accountName} · {w.accountNumber}</span> },
+          { key: 'submitted', header: 'Submitted', render: (w) => fmtDate(w.createdAt) },
+          { key: 'status', header: 'Status', render: (w) => <Badge value={w.status} /> },
+          { key: 'message', header: 'Admin message', render: (w) => <span className="text-muted">{w.adminRemarks || '—'}</span> },
+          { key: 'action', header: '', render: (w) => w.status === 'Pending' ? <button className="btn-ghost !min-h-[36px] !px-3 text-sm" disabled={busy === w.id} onClick={() => cancel(w.id)}>{busy === w.id ? 'Cancelling…' : 'Cancel'}</button> : null },
+        ]} />
         <Pagination page={page} total={meta?.total ?? 0} limit={10} onPage={setPage} /></>)}
     </div>
   );

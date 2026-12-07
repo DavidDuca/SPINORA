@@ -1,6 +1,6 @@
 import { Schema, model } from 'mongoose';
 
-export const TX_TYPES = ['initial_allocation', 'game_debit', 'game_credit', 'deposit_credit', 'admin_adjustment'] as const;
+export const TX_TYPES = ['initial_allocation', 'game_debit', 'game_credit', 'deposit_credit', 'withdrawal_hold', 'withdrawal_refund', 'admin_adjustment'] as const;
 
 const txSchema = new Schema(
   {

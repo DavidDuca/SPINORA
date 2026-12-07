@@ -6,7 +6,7 @@ import { useToast } from '../../context/ToastContext';
 import { toApiError } from '../../services/api';
 import { downloadCsv, FilterBar, qs } from './kit';
 
-const TYPES: [string, string][] = [['players', 'Registered players'], ['deposits', 'Deposit requests'], ['wallet', 'Wallet transactions'], ['games', 'Game activity'], ['audit', 'Audit logs']];
+const TYPES: [string, string][] = [['players', 'Registered players'], ['deposits', 'Deposit requests'], ['withdrawals', 'Withdrawal requests'], ['wallet', 'Wallet transactions'], ['games', 'Game activity'], ['audit', 'Audit logs']];
 const show = (v: any): string => (v === null || v === undefined ? '' : v instanceof Object ? JSON.stringify(v) : String(v));
 export default function Reports() {
   const toast = useToast(); const [type, setType] = useState('players'); const [from, setFrom] = useState(''); const [to, setTo] = useState(''); const [busy, setBusy] = useState(false);

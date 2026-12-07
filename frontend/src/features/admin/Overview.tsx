@@ -15,6 +15,7 @@ export default function Overview() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Registered players" value={d.players} hint={`${d.suspended} suspended`} />
         <Link to="/admin/deposits?status=Pending"><Stat label="Deposit requests to review" value={d.pendingDeposits} tone={d.pendingDeposits ? 'text-amber' : ''} hint="Pending + under review" /></Link>
+        <Link to="/admin/withdrawals?status=Pending"><Stat label="Withdrawal requests to review" value={d.pendingWithdrawals} tone={d.pendingWithdrawals ? 'text-amber' : ''} hint="Pending + under review" /></Link>
         <Stat label="Credits in player wallets" value={<Money minor={d.creditsInWallets} />} hint="Account balances" />
         <Stat label="Net game result" value={<Money minor={net} signed />} hint="Wagered minus paid out" />
       </div>

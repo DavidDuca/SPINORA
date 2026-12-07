@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { BarChart3, Gamepad2, LayoutDashboard, LogOut, Menu, ScrollText, Settings, Users, Wallet, X, Landmark } from 'lucide-react';
+import { ArrowDownToLine, BarChart3, Gamepad2, LayoutDashboard, LogOut, Menu, ScrollText, Settings, Users, Wallet, X, Landmark } from 'lucide-react';
 import { Logo } from '../../components/Logo';
 import { useAuth } from '../../context/AuthContext';
 
 const NAV = [
-  { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true }, { to: '/admin/players', label: 'Players', icon: Users }, { to: '/admin/deposits', label: 'Deposits', icon: Landmark },
+  { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true }, { to: '/admin/players', label: 'Players', icon: Users }, { to: '/admin/deposits', label: 'Deposits', icon: Landmark }, { to: '/admin/withdrawals', label: 'Withdrawals', icon: ArrowDownToLine },
   { to: '/admin/wallet', label: 'Wallet', icon: Wallet }, { to: '/admin/games', label: 'Games', icon: Gamepad2 }, { to: '/admin/reports', label: 'Reports', icon: BarChart3 },
   { to: '/admin/audit', label: 'Audit logs', icon: ScrollText }, { to: '/admin/settings', label: 'Settings', icon: Settings },
 ];
