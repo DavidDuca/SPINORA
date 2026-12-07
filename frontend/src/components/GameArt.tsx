@@ -23,7 +23,7 @@ export function SuperAceArt({ className = '' }: { className?: string }) {
         <g key={i} transform={`translate(120 150) rotate(${r}) translate(-36 -118)`}>
           <rect width="72" height="104" rx="10" fill={i === 1 ? '#f2f0ff' : '#e5e0ff'} stroke="#2c2750" strokeWidth="2" />
           {i === 1 ? (<>
-            <text x="10" y="26" fontFamily="Unbounded" fontWeight="800" fontSize="20" fill="#ff5c7a">A</text>
+            <text x="10" y="26" fontFamily="Figtree, sans-serif" fontWeight="800" fontSize="20" fill="#ff5c7a">A</text>
             <path d="M36 38c10 14 24 20 0 44-24-24-10-30 0-44z" fill="#ff5c7a" />
             <path d="M36 44l2.4 6.6 6.6 2.4-6.6 2.4L36 62l-2.4-6.6L27 53l6.6-2.4z" fill="#fff" />
           </>) : (<rect x="10" y="10" width="52" height="84" rx="6" fill="none" stroke="#8b5cf6" strokeWidth="2" strokeDasharray="4 5" />)}

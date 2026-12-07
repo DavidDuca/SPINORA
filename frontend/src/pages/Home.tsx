@@ -16,7 +16,7 @@ export default function Home() {
     <>
       <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-10 pt-12 md:grid-cols-[1.15fr_.85fr] md:pt-20">
         <div>
-          <h1 className="text-4xl font-extrabold leading-[1.05] sm:text-5xl lg:text-6xl">Three original games. One wallet.</h1>
+          <h1 className="text-3xl font-extrabold leading-[1.1] sm:text-4xl lg:text-5xl">Three original games. One wallet.</h1>
           <p className="mt-5 max-w-xl text-lg text-muted">Spin, roll and deal with your account balance. Every result is drawn on the server and every wallet movement is written to a ledger you can read.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             {user ? <Link to="/games" className="btn-coral">Go to the games</Link> : (<><Link to="/register" className="btn-coral">Create your account</Link><Link to="/login" className="btn-ghost">Log in</Link></>)}

@@ -9,7 +9,7 @@ export default {
         violet: { DEFAULT: '#8b5cf6', deep: '#7c3aed', soft: '#2a2050' }, coral: { DEFAULT: '#ff5c7a', soft: '#3a1f33' },
         aqua: { DEFAULT: '#35e0d0', soft: '#13343a' }, amber: { DEFAULT: '#ffc247', soft: '#3a3020' }, ok: { DEFAULT: '#3ddc97', soft: '#143428' },
       },
-      fontFamily: { display: ['Unbounded', 'system-ui', 'sans-serif'], sans: ['Figtree', 'system-ui', 'sans-serif'] },
+      fontFamily: { display: ['Figtree', 'system-ui', 'sans-serif'], sans: ['Figtree', 'system-ui', 'sans-serif'] },
       borderRadius: { xl2: '1.25rem' },
       keyframes: { orbit: { to: { transform: 'rotate(360deg)' } }, pop: { from: { transform: 'scale(.96)', opacity: '0' }, to: { transform: 'scale(1)', opacity: '1' } } },
       animation: { orbit: 'orbit 14s linear infinite', pop: 'pop .18s ease-out' },
